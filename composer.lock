@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "277a595ca33df5a790b69cc3eac7f427",
+    "content-hash": "a87c2e061919726e0374b3f7e586012a",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1286,6 +1286,70 @@
                 "source": "https://github.com/inertiajs/inertia-laravel/tree/v3.7.0"
             },
             "time": "2026-11-02T10:29:10+00:00"
+        },
+        {
+            "name": "justiceroyale1/laravel-webhook-shield",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "./laravel-webhook-shield",
+                "reference": "05df4d7151e98b058b6aa9e8826574a3910e9f81"
+            },
+            "require": {
+                "illuminate/contracts": "^12.0 || ^13.0",
+                "illuminate/support": "^12.0 || ^13.0",
+                "inertiajs/inertia-laravel": "^3.0",
+                "php": "^8.4 || ^8.5"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.24",
+                "orchestra/testbench": "^10.0 || ^11.0",
+                "pestphp/pest": "^4.2",
+                "pestphp/pest-plugin-laravel": "^4.0",
+                "phpstan/phpstan": "^2.1"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "WebhookShield\\WebhookShieldServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "WebhookShield\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "WebhookShield\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "pest"
+                ],
+                "analyse": [
+                    "phpstan analyse"
+                ],
+                "format": [
+                    "pint"
+                ],
+                "check": [
+                    "@test",
+                    "@analyse",
+                    "@format"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Self-hosted webhook ingestion, buffering, retries and delivery monitoring for Laravel.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
         },
         {
             "name": "laravel/chisel",
@@ -11653,7 +11717,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "justiceroyale1/laravel-webhook-shield": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

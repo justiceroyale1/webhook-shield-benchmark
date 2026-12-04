@@ -1,4 +1,4 @@
-name: laravel-vue-docker-starter-dev
+name: test-webhook-dev
 
 # Settings shared by php-fpm and workspace, written once with YAML anchors:
 # Compose ignores top-level keys that start with 'x-', '&xdebug' names this
@@ -19,6 +19,7 @@ services:
       # Mount the application code for live updates
       - ./:/var/www
       - ./docker/common/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - '/home/justice-abutu/Personal Projects/laravel-webhook-shield:/var/www/laravel-webhook-shield'
     ports:
       # Localhost only: a debug-mode app shouldn't be reachable from the network,
       # and published ports bypass host firewalls such as ufw
@@ -55,6 +56,7 @@ services:
     volumes:
       # Mount the application code for live updates
       - ./:/var/www
+      - '/home/justice-abutu/Personal Projects/laravel-webhook-shield:/var/www/laravel-webhook-shield'
     networks:
       - laravel-development
     depends_on:
@@ -90,7 +92,9 @@ services:
     tty: true # With a terminal, bash waits for input
     stdin_open: true # Keeps bash's standard input open, for 'docker compose attach'
     volumes:
-      - ./:/var/www
+      - '.:/var/www'
+      - '/home/justice-abutu/Personal Projects/laravel-webhook-shield:/var/www/laravel-webhook-shield'
+
     networks:
       - laravel-development
 

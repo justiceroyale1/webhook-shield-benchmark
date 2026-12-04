@@ -1,4 +1,4 @@
-name: laravel-vue-docker-starter-prod
+name: test-webhook-prod
 
 # Settings that every PHP service shares. They run one image: 'php-fpm'
 # serves requests, and the others run Artisan commands.
