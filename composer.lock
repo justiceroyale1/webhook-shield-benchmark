@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a87c2e061919726e0374b3f7e586012a",
+    "content-hash": "cd82cc17f4a112b7ee1096c73d651143",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1290,10 +1290,16 @@
         {
             "name": "justiceroyale1/laravel-webhook-shield",
             "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/justiceroyale1/laravel-webhook-shield.git",
+                "reference": "e07e6cffa934c97f935de68d9369cc8e46f8177c"
+            },
             "dist": {
-                "type": "path",
-                "url": "./laravel-webhook-shield",
-                "reference": "05df4d7151e98b058b6aa9e8826574a3910e9f81"
+                "type": "zip",
+                "url": "https://api.github.com/repos/justiceroyale1/laravel-webhook-shield/zipball/e07e6cffa934c97f935de68d9369cc8e46f8177c",
+                "reference": "e07e6cffa934c97f935de68d9369cc8e46f8177c",
+                "shasum": ""
             },
             "require": {
                 "illuminate/contracts": "^12.0 || ^13.0",
@@ -1308,6 +1314,7 @@
                 "pestphp/pest-plugin-laravel": "^4.0",
                 "phpstan/phpstan": "^2.1"
             },
+            "default-branch": true,
             "type": "library",
             "extra": {
                 "laravel": {
@@ -1346,10 +1353,11 @@
                 "MIT"
             ],
             "description": "Self-hosted webhook ingestion, buffering, retries and delivery monitoring for Laravel.",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
+            "support": {
+                "source": "https://github.com/justiceroyale1/laravel-webhook-shield/tree/main",
+                "issues": "https://github.com/justiceroyale1/laravel-webhook-shield/issues"
+            },
+            "time": "2026-12-05T23:40:19+00:00"
         },
         {
             "name": "laravel/chisel",
@@ -9944,8 +9952,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-19T10:31:11+00:00",
-            "published-time": "2026-11-19T10:31:27+00:00"
+            "time": "2026-11-19T10:31:11+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
@@ -11726,5 +11733,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }

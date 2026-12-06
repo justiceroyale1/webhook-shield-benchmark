@@ -5,6 +5,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use App\Http\Controllers\BaselineWebhookController;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+
+Route::post('/webhooks/baseline/{source}', BaselineWebhookController::class)
+    ->withoutMiddleware([PreventRequestForgery::class]);
+
 
 Route::inertia('/', 'Welcome')->name('home');
 

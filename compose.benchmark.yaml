@@ -1,0 +1,161 @@
+name: test-webhook-benchmark
+
+services:
+  web:
+    deploy:
+      resources:
+        limits:
+          cpus: '${WEB_CPUS:-0.15}'
+          memory: ${WEB_MEMORY:-128M}
+
+  php-fpm:
+    environment:
+      XDEBUG_MODE: "off"
+      QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
+      WEBHOOK_SHIELD_QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
+      WEBHOOK_SHIELD_BUFFER_DRIVER: ${WEBHOOK_SHIELD_BUFFER_DRIVER:-redis}
+      WEBHOOK_SHIELD_BUFFER_CONSUMER: ${WEBHOOK_SHIELD_BUFFER_CONSUMER:-daemon}
+    volumes:
+      - ./docker/benchmark/${BENCHMARK_TIER:-2vcpu-4gb}/php/conf.d/zz-benchmark.ini:/usr/local/etc/php/conf.d/zz-benchmark.ini:ro
+      - ./docker/benchmark/${BENCHMARK_TIER:-2vcpu-4gb}/php-fpm/conf.d/zz-pool-limits.conf:/usr/local/etc/php-fpm.d/zz-pool-limits.conf:ro
+    deploy:
+      resources:
+        limits:
+          cpus: '${APP_CPUS:-0.70}'
+          memory: ${APP_MEMORY:-1152M}
+
+  # Dedicated queue worker sharing the same image & app mount
+  worker:
+    build:
+      context: .
+      dockerfile: ./docker/common/Dockerfile
+      target: development
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+        XDEBUG_ENABLED: "false"
+    environment:
+      XDEBUG_MODE: "off"
+      QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
+      WEBHOOK_SHIELD_QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
+      WEBHOOK_SHIELD_BUFFER_DRIVER: ${WEBHOOK_SHIELD_BUFFER_DRIVER:-redis}
+      WEBHOOK_SHIELD_BUFFER_CONSUMER: ${WEBHOOK_SHIELD_BUFFER_CONSUMER:-daemon}
+    restart: unless-stopped
+    command: php artisan queue:work ${BENCHMARK_QUEUE_CONNECTION:-redis} --queue=webhooks,default --sleep=1 --tries=5 --max-time=3600
+    volumes:
+      - ./:/var/www
+      - ./docker/benchmark/${BENCHMARK_TIER:-2vcpu-4gb}/php/conf.d/zz-benchmark.ini:/usr/local/etc/php/conf.d/zz-benchmark.ini:ro
+    networks:
+      - laravel-development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '${WORKER_CPUS:-0.30}'
+          memory: ${WORKER_MEMORY:-512M}
+
+  # Continuous Redis Stream consumer (enabled only with `--profile stream-worker`)
+  stream-consumer:
+    profiles: [ "stream-worker" ]
+    build:
+      context: .
+      dockerfile: ./docker/common/Dockerfile
+      target: development
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+        XDEBUG_ENABLED: "false"
+    environment:
+      XDEBUG_MODE: "off"
+      QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
+      WEBHOOK_SHIELD_QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
+      WEBHOOK_SHIELD_BUFFER_DRIVER: ${WEBHOOK_SHIELD_BUFFER_DRIVER:-redis}
+      WEBHOOK_SHIELD_BUFFER_CONSUMER: ${WEBHOOK_SHIELD_BUFFER_CONSUMER:-daemon}
+    restart: unless-stopped
+    command: php artisan webhook-shield:consume
+    volumes:
+      - ./:/var/www
+      - ./docker/benchmark/${BENCHMARK_TIER:-2vcpu-4gb}/php/conf.d/zz-benchmark.ini:/usr/local/etc/php/conf.d/zz-benchmark.ini:ro
+    networks:
+      - laravel-development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '${CONSUMER_CPUS:-0.10}'
+          memory: ${CONSUMER_MEMORY:-128M}
+
+  # Laravel scheduler for 1-minute stream safety-net & DB outbox relay
+  scheduler:
+    build:
+      context: .
+      dockerfile: ./docker/common/Dockerfile
+      target: development
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+        XDEBUG_ENABLED: "false"
+    environment:
+      XDEBUG_MODE: "off"
+      QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
+      WEBHOOK_SHIELD_QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
+      WEBHOOK_SHIELD_BUFFER_DRIVER: ${WEBHOOK_SHIELD_BUFFER_DRIVER:-redis}
+      WEBHOOK_SHIELD_BUFFER_CONSUMER: ${WEBHOOK_SHIELD_BUFFER_CONSUMER:-daemon}
+    restart: unless-stopped
+    command: php artisan schedule:work
+    volumes:
+      - ./:/var/www
+      - ./docker/benchmark/${BENCHMARK_TIER:-2vcpu-4gb}/php/conf.d/zz-benchmark.ini:/usr/local/etc/php/conf.d/zz-benchmark.ini:ro
+    networks:
+      - laravel-development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '${SCHEDULER_CPUS:-0.05}'
+          memory: ${SCHEDULER_MEMORY:-128M}
+
+  # Prevent workspace from sitting idle and consuming memory during tests
+  workspace:
+    profiles: [ "tools" ]
+
+  postgres:
+    command:
+      - "postgres"
+      - "-c"
+      - "max_connections=${DB_MAX_CONNECTIONS:-60}"
+      - "-c"
+      - "shared_buffers=${DB_SHARED_BUFFERS:-384MB}"
+      - "-c"
+      - "work_mem=4MB"
+    volumes:
+      # Uses a separate volume so stress tests never pollute your dev database
+      - postgres-data-benchmark:/var/lib/postgresql
+    deploy:
+      resources:
+        limits:
+          cpus: '${DB_CPUS:-0.50}'
+          memory: ${DB_MEMORY:-1536M}
+
+  redis:
+    command: redis-server --maxmemory ${REDIS_MAX_MEMORY:-384mb} --maxmemory-policy noeviction
+    deploy:
+      resources:
+        limits:
+          cpus: '${REDIS_CPUS:-0.20}'
+          memory: ${REDIS_MEMORY:-512M}
+
+volumes:
+  postgres-data-benchmark:
