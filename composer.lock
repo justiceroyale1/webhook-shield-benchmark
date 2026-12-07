@@ -1293,12 +1293,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/justiceroyale1/laravel-webhook-shield.git",
-                "reference": "e07e6cffa934c97f935de68d9369cc8e46f8177c"
+                "reference": "d2156d643906bc6a21ac3a5732c082caceba360a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/justiceroyale1/laravel-webhook-shield/zipball/e07e6cffa934c97f935de68d9369cc8e46f8177c",
-                "reference": "e07e6cffa934c97f935de68d9369cc8e46f8177c",
+                "url": "https://api.github.com/repos/justiceroyale1/laravel-webhook-shield/zipball/d2156d643906bc6a21ac3a5732c082caceba360a",
+                "reference": "d2156d643906bc6a21ac3a5732c082caceba360a",
                 "shasum": ""
             },
             "require": {
@@ -1357,7 +1357,7 @@
                 "source": "https://github.com/justiceroyale1/laravel-webhook-shield/tree/main",
                 "issues": "https://github.com/justiceroyale1/laravel-webhook-shield/issues"
             },
-            "time": "2026-12-05T23:40:19+00:00"
+            "time": "2026-12-06T21:24:44+00:00"
         },
         {
             "name": "laravel/chisel",
@@ -11733,5 +11733,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

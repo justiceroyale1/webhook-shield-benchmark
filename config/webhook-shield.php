@@ -20,7 +20,7 @@ return [
             'idempotency_extractor' => SourceIdempotencyKeyExtractor::class,
             'headers' => ['Stripe-Signature', 'X-Stripe-Event-Type'],
             'event_type_payload_field' => 'type',
-            'rate_limit' => '10000/minute',
+            'rate_limit' => '100000/minute',
             'max_attempts' => 5,
             'handler' => BenchmarkWebhookHandler::class,
         ],
@@ -63,6 +63,9 @@ return [
     // Retry delays, in seconds, keyed by retry sequence.
     'backoff_seconds' => [1, 2, 4, 8, 15],
 
+    // Randomization factor (0.0 to 1.0) applied to retry delays to prevent thundering herds.
+    'backoff_jitter' => env('WEBHOOK_SHIELD_BACKOFF_JITTER', 0.2),
+
     // Maximum bulk replay traffic, expressed as Laravel-style rate limits.
     'replay_rate_limit' => '5000/minute',
 
@@ -84,6 +87,24 @@ return [
         'path' => 'webhook-shield',
         'middleware' => ['web', 'auth'],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Strict JSON Validation
+    |--------------------------------------------------------------------------
+    |
+    | Determines whether incoming webhook payloads are strictly validated as
+    | well-formed JSON during HTTP ingestion before acknowledging with 202.
+    |
+    | When disabled (default), cryptographic signature verification still runs
+    | against the raw payload, and JSON parsing is deferred to the async
+    | worker—saving CPU and memory on constrained environments.
+    |
+    | When enabled, payloads with invalid JSON syntax are rejected immediately
+    | with a 400 Malformed response, even if the signature is valid.
+    |
+    */
+    'strict_json_validation' => (bool) env('WEBHOOK_SHIELD_STRICT_JSON', false),
 
     /*
     |--------------------------------------------------------------------------
@@ -172,14 +193,27 @@ return [
     |                      provider stream to prevent unbounded Redis memory
     |                      growth under traffic spikes. Defaults to 100,000.
     |
+    | - drain_batch_size: Maximum number of stream entries read, bulk-inserted,
+    |                     and acknowledged per XREADGROUP cycle. Higher values
+    |                     reduce DB and Redis round-trips, while lower values
+    |                     keep memory usage low on large payloads. Defaults to 100.
+    |
+    | - drain_max_batches: Maximum number of batches a single `DrainWebhookStreamJob`
+    |                      run will process before yielding and self-chaining
+    |                      (up to `drain_batch_size * drain_max_batches` events
+    |                      per job). Prevents runaway jobs from hitting queue
+    |                      timeouts. Defaults to 10.
+    |
     */
     'buffer' => [
         'driver' => env('WEBHOOK_SHIELD_BUFFER_DRIVER', 'redis'),
-        'consumer' => env('WEBHOOK_SHIELD_BUFFER_CONSUMER', 'queue'),
+        'consumer' => env('WEBHOOK_SHIELD_BUFFER_CONSUMER', 'daemon'),
         'schedule_fallback' => (bool) env('WEBHOOK_SHIELD_BUFFER_SCHEDULE_FALLBACK', true),
         'prefix' => env('WEBHOOK_SHIELD_BUFFER_PREFIX', 'webhook-shield'),
         'consumer_group' => env('WEBHOOK_SHIELD_BUFFER_CONSUMER_GROUP', 'webhook-shield-consumers'),
         'idempotency_ttl' => (int) env('WEBHOOK_SHIELD_IDEMPOTENCY_TTL', 86400),
         'max_stream_length' => (int) env('WEBHOOK_SHIELD_MAX_STREAM_LENGTH', 100000),
+        'drain_batch_size' => (int) env('WEBHOOK_SHIELD_DRAIN_BATCH_SIZE', 500),
+        'drain_max_batches' => (int) env('WEBHOOK_SHIELD_DRAIN_MAX_BATCHES', 20),
     ],
 ];
