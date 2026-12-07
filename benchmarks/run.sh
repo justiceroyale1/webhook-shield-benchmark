@@ -20,6 +20,21 @@ if [ -f .env ]; then
   done < .env
 fi
 
+# Isolate server containers (cores 0,1) from k6 load generator (cores 2+ if available)
+HOST_CORES=$(nproc 2>/dev/null || echo 2)
+export BENCHMARK_CPUSET="${BENCHMARK_CPUSET:-0,1}"
+
+if command -v taskset >/dev/null 2>&1 && [ "$HOST_CORES" -ge 4 ]; then
+  K6_CPUSET="${K6_CPUSET:-2-$((HOST_CORES - 1))}"
+  K6_CMD=(taskset -c "$K6_CPUSET" k6)
+elif command -v taskset >/dev/null 2>&1 && [ "$HOST_CORES" -eq 3 ]; then
+  K6_CPUSET="${K6_CPUSET:-2}"
+  K6_CMD=(taskset -c "$K6_CPUSET" k6)
+else
+  K6_CPUSET="unpinned (host has ${HOST_CORES} cores)"
+  K6_CMD=(k6)
+fi
+
 # Configure topology-specific drivers, compose profiles, and drain timeouts
 case "$TOPOLOGY" in
   worker)
@@ -63,7 +78,7 @@ DB_USER="${DB_USERNAME:-laravel}"
 DB_NAME="${DB_DATABASE:-app}"
 
 reset_env() {
-  echo "🔄 Resetting 2vCPU / 4GB benchmark environment [topology=$TOPOLOGY | buffer=$WEBHOOK_SHIELD_BUFFER_DRIVER/$WEBHOOK_SHIELD_BUFFER_CONSUMER | queue=$BENCHMARK_QUEUE_CONNECTION]..."
+  echo "🔄 Resetting 2vCPU / 4GB benchmark environment [topology=$TOPOLOGY | server_cores=$BENCHMARK_CPUSET | k6_cores=$K6_CPUSET]..."
   docker compose -f compose.dev.yaml -f compose.benchmark.yaml --profile stream-worker down -v --remove-orphans >/dev/null 2>&1
   $COMPOSE up -d --wait
   $COMPOSE exec -T php-fpm php artisan migrate --force >/dev/null
@@ -73,8 +88,7 @@ reset_env() {
 
 run_k6() {
   local mode=$1
-  k6 run \
-    --log-output=none \
+  "${K6_CMD[@]}" run \
     -e BASE_URL="$BASE_URL" \
     -e STRIPE_SECRET="$STRIPE_SECRET" \
     -e GITHUB_SECRET="$GITHUB_SECRET" \
@@ -82,13 +96,12 @@ run_k6() {
     -e MODE="$mode" \
     -e SOURCE="$SOURCE" \
     -e SCENARIO="$SCENARIO" \
-    benchmarks/webhook-stress.js
+    benchmarks/webhook-stress.js 2> >(grep -v "Request Failed" >&2)
 }
-
 
 echo "=================================================="
 echo "1/2 RUNNING BASELINE (No Shield) | $SOURCE | $SCENARIO | $TOPOLOGY"
-echo "    Target: $BASE_URL"
+echo "    Target: $BASE_URL | Server Cores: $BENCHMARK_CPUSET | k6 Cores: $K6_CPUSET"
 echo "=================================================="
 reset_env
 run_k6 "baseline"
@@ -98,7 +111,7 @@ BASELINE_PROCESSED=$($COMPOSE exec -T postgres psql -U "$DB_USER" -d "$DB_NAME" 
 echo ""
 echo "=================================================="
 echo "2/2 RUNNING WEBHOOK SHIELD | $SOURCE | $SCENARIO | $TOPOLOGY"
-echo "    Target: $BASE_URL"
+echo "    Target: $BASE_URL | Server Cores: $BENCHMARK_CPUSET | k6 Cores: $K6_CPUSET"
 echo "=================================================="
 reset_env
 run_k6 "shield"
@@ -113,7 +126,7 @@ while true; do
     break
   fi
   echo "   Drained $PROCESSED / $INGESTED events (${SECONDS}s elapsed)..."
-  sleep 2
+  sleep 0.5
 done
 
 SHIELD_INGESTED=$($COMPOSE exec -T postgres psql -U "$DB_USER" -d "$DB_NAME" -tAc "SELECT COUNT(*) FROM webhook_shield_events;" | tr -d '[:space:]')

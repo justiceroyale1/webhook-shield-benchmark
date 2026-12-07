@@ -184,22 +184,3 @@ export function hitNormalAppRoute() {
     });
 }
 
-export function handleSummary(data) {
-    const timeouts = data.metrics.webhook_timeout_errors?.values?.count ?? 0;
-    const temp503 = data.metrics.webhook_temp_failure_503?.values?.count ?? 0;
-    const other = data.metrics.webhook_dropped_other?.values?.count ?? 0;
-    const totalErrors = timeouts + temp503 + other;
-
-    if (totalErrors > 0) {
-        const latestType =
-            other > 0 ? 'HTTP non-200/202 response' :
-                temp503 > 0 ? 'HTTP 503 Service Unavailable' :
-                    '30s request timeout (status=0)';
-
-        console.log(`\n  [ERROR SUMMARY] Latest: ${latestType} | Total errors: ${totalErrors} (timeouts: ${timeouts}, 503s: ${temp503}, other: ${other})\n`);
-    }
-
-    // Returning an empty object keeps k6's built-in terminal summary without external imports
-    return {};
-}
-

@@ -2,22 +2,37 @@
 DEV_COMPOSE = docker compose -f compose.dev.yaml
 BENCH_COMPOSE = docker compose -f compose.dev.yaml -f compose.benchmark.yaml
 
-# Default benchmark arguments (e.g., make bench-run SOURCE=github SCENARIO=spike TOPOLOGY=scheduler)
+# Default benchmark arguments (e.g., make bench-run SOURCE=github SCENARIO=spike TOPOLOGY=scheduler TIER=4vcpu-8gb)
 SOURCE ?= stripe
 SCENARIO ?= spike
 TOPOLOGY ?= worker
 TIER ?= 2vcpu-4gb
 
+# Automatically map TIER to default CPU cores unless CPUSET is explicitly passed
+ifeq ($(TIER),1vcpu-2gb)
+  CPUSET ?= 0
+else ifeq ($(TIER),4vcpu-8gb)
+  CPUSET ?= 0-3
+else
+  CPUSET ?= 0,1
+endif
+
+# Optional override for k6 load generator cores (leave empty to let run.sh auto-detect remaining cores)
+K6_CPUSET ?=
+
+# Shared resource/tier environment variables for Compose and run.sh
+TIER_ENV = BENCHMARK_TIER=$(TIER) BENCHMARK_CPUSET=$(CPUSET) $(if $(K6_CPUSET),K6_CPUSET=$(K6_CPUSET),)
+
 # Map TOPOLOGY to Compose profile and queue/buffer drivers for manual bench targets
 ifeq ($(TOPOLOGY),worker)
   BENCH_PROFILE = --profile stream-worker
-  BENCH_ENV = BENCHMARK_TIER=$(TIER) BENCHMARK_QUEUE_CONNECTION=redis WEBHOOK_SHIELD_BUFFER_DRIVER=redis WEBHOOK_SHIELD_BUFFER_CONSUMER=daemon
+  BENCH_ENV = $(TIER_ENV) BENCHMARK_QUEUE_CONNECTION=redis WEBHOOK_SHIELD_BUFFER_DRIVER=redis WEBHOOK_SHIELD_BUFFER_CONSUMER=daemon
 else ifeq ($(TOPOLOGY),scheduler)
   BENCH_PROFILE =
-  BENCH_ENV = BENCHMARK_TIER=$(TIER) BENCHMARK_QUEUE_CONNECTION=redis WEBHOOK_SHIELD_BUFFER_DRIVER=redis WEBHOOK_SHIELD_BUFFER_CONSUMER=queue
+  BENCH_ENV = $(TIER_ENV) BENCHMARK_QUEUE_CONNECTION=redis WEBHOOK_SHIELD_BUFFER_DRIVER=redis WEBHOOK_SHIELD_BUFFER_CONSUMER=queue
 else ifeq ($(TOPOLOGY),db-only)
   BENCH_PROFILE =
-  BENCH_ENV = BENCHMARK_TIER=$(TIER) BENCHMARK_QUEUE_CONNECTION=database WEBHOOK_SHIELD_BUFFER_DRIVER=database WEBHOOK_SHIELD_BUFFER_CONSUMER=queue
+  BENCH_ENV = $(TIER_ENV) BENCHMARK_QUEUE_CONNECTION=database WEBHOOK_SHIELD_BUFFER_DRIVER=database WEBHOOK_SHIELD_BUFFER_CONSUMER=queue
 else
   $(error Invalid TOPOLOGY '$(TOPOLOGY)'. Expected: worker | scheduler | db-only)
 endif
@@ -47,7 +62,7 @@ bench-reset:
 
 ## --- Run Full Automated Comparison ---
 bench-run:
-	BENCHMARK_TIER=$(TIER) ./benchmarks/run.sh $(SOURCE) $(SCENARIO) $(TOPOLOGY)
+	$(TIER_ENV) ./benchmarks/run.sh $(SOURCE) $(SCENARIO) $(TOPOLOGY)
 
 ## --- Enter Benchmark PHP Container ---
 bench-shell:

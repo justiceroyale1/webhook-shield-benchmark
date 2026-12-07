@@ -2,13 +2,16 @@ name: test-webhook-benchmark
 
 services:
   web:
+    cpuset: "${BENCHMARK_CPUSET:-0,1}"
+    cpu_shares: 1024
     deploy:
       resources:
         limits:
-          cpus: '${WEB_CPUS:-0.15}'
           memory: ${WEB_MEMORY:-128M}
 
   php-fpm:
+    cpuset: "${BENCHMARK_CPUSET:-0,1}"
+    cpu_shares: 1024
     environment:
       XDEBUG_MODE: "off"
       QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
@@ -21,11 +24,12 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '${APP_CPUS:-0.70}'
           memory: ${APP_MEMORY:-1152M}
 
-  # Dedicated queue worker sharing the same image & app mount
+  # Dedicated queue worker running multiple concurrent worker processes
   worker:
+    cpuset: "${BENCHMARK_CPUSET:-0,1}"
+    cpu_shares: 512
     build:
       context: .
       dockerfile: ./docker/common/Dockerfile
@@ -40,8 +44,18 @@ services:
       WEBHOOK_SHIELD_QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
       WEBHOOK_SHIELD_BUFFER_DRIVER: ${WEBHOOK_SHIELD_BUFFER_DRIVER:-redis}
       WEBHOOK_SHIELD_BUFFER_CONSUMER: ${WEBHOOK_SHIELD_BUFFER_CONSUMER:-daemon}
+      WORKER_PROCESSES: ${WORKER_PROCESSES:-6}
     restart: unless-stopped
-    command: php artisan queue:work ${BENCHMARK_QUEUE_CONNECTION:-redis} --queue=webhooks,default --sleep=1 --tries=5 --max-time=3600
+    command: >
+      sh -c '
+        trap "kill 0" TERM INT;
+        i=1;
+        while [ "$$i" -le "$${WORKER_PROCESSES:-6}" ]; do
+          php artisan queue:work ${BENCHMARK_QUEUE_CONNECTION:-redis} --queue=webhooks,default --sleep=0.1 --tries=5 --max-time=3600 &
+          i=$$((i + 1));
+        done
+        wait
+      '
     volumes:
       - ./:/var/www
       - ./docker/benchmark/${BENCHMARK_TIER:-2vcpu-4gb}/php/conf.d/zz-benchmark.ini:/usr/local/etc/php/conf.d/zz-benchmark.ini:ro
@@ -55,11 +69,12 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '${WORKER_CPUS:-0.30}'
           memory: ${WORKER_MEMORY:-512M}
 
   # Continuous Redis Stream consumer (enabled only with `--profile stream-worker`)
   stream-consumer:
+    cpuset: "${BENCHMARK_CPUSET:-0,1}"
+    cpu_shares: 512
     profiles: [ "stream-worker" ]
     build:
       context: .
@@ -90,11 +105,12 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '${CONSUMER_CPUS:-0.10}'
           memory: ${CONSUMER_MEMORY:-128M}
 
   # Laravel scheduler for 1-minute stream safety-net & DB outbox relay
   scheduler:
+    cpuset: "${BENCHMARK_CPUSET:-0,1}"
+    cpu_shares: 256
     build:
       context: .
       dockerfile: ./docker/common/Dockerfile
@@ -124,7 +140,6 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '${SCHEDULER_CPUS:-0.05}'
           memory: ${SCHEDULER_MEMORY:-128M}
 
   # Prevent workspace from sitting idle and consuming memory during tests
@@ -132,6 +147,8 @@ services:
     profiles: [ "tools" ]
 
   postgres:
+    cpuset: "${BENCHMARK_CPUSET:-0,1}"
+    cpu_shares: 1024
     command:
       - "postgres"
       - "-c"
@@ -146,15 +163,15 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '${DB_CPUS:-0.50}'
           memory: ${DB_MEMORY:-1536M}
 
   redis:
+    cpuset: "${BENCHMARK_CPUSET:-0,1}"
+    cpu_shares: 512
     command: redis-server --maxmemory ${REDIS_MAX_MEMORY:-384mb} --maxmemory-policy noeviction
     deploy:
       resources:
         limits:
-          cpus: '${REDIS_CPUS:-0.20}'
           memory: ${REDIS_MEMORY:-512M}
 
 volumes:
