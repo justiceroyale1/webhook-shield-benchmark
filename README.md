@@ -8,7 +8,7 @@ An isolated, resource-constrained Docker benchmark suite for evaluating [justice
 
 * **Docker & Docker Compose v2** (`docker compose`)
 * **k6** installed locally on your host machine ([installation guide](https://k6.io))
-* **GNU Make**
+* **GNU Make** & **`taskset`** (`util-linux`, used to isolate k6 CPU cores from server containers)
 
 ---
 
@@ -55,11 +55,12 @@ Use `make bench-run` to execute a full automated comparison. Every run automatic
 make bench-run
 ```
 
-### Customizing Source, Scenario, and Topology
+### Customizing Source, Scenario, Topology, and CPU Pinning
 
 ```bash
 make bench-run SOURCE=github SCENARIO=duplicate_storm TOPOLOGY=scheduler
 make bench-run SOURCE=shopify SCENARIO=mixed_traffic TOPOLOGY=db-only
+make bench-run TIER=4vcpu-8gb K6_CPUSET=4-7
 ```
 
 | Parameter | Default | Options | Description |
@@ -68,6 +69,8 @@ make bench-run SOURCE=shopify SCENARIO=mixed_traffic TOPOLOGY=db-only
 | `SCENARIO` | `spike` | `spike`, `duplicate_storm`, `mixed_traffic` | k6 load profile defined in `benchmarks/webhook-stress.js`. |
 | `TOPOLOGY` | `worker` | `worker`, `scheduler`, `db-only` | Queue and buffer deployment architecture. |
 | `TIER` | `2vcpu-4gb` | Directory under `docker/benchmark/` | Resource constraint profile applied to containers. |
+| `CPUSET` | `0,1` *(auto from `TIER`)* | e.g., `0`, `0,1`, `0-3` | Host CPU cores pinned to the server containers (`1vcpu-2gb` -> `0`, `2vcpu-4gb` -> `0,1`, `4vcpu-8gb` -> `0-3`). |
+| `K6_CPUSET` | *(remaining host cores)* | e.g., `2-7`, `4-7` | Host CPU cores pinned to `k6` via `taskset` so load generation never competes with server containers. |
 
 ---
 
@@ -75,7 +78,7 @@ make bench-run SOURCE=shopify SCENARIO=mixed_traffic TOPOLOGY=db-only
 
 | Scenario | Load Profile | Duration & Scale | What It Tests |
 | :--- | :--- | :--- | :--- |
-| **`spike`** *(default)* | Ramping arrival rate (`10 -> 20 -> 250 -> 10` req/s) | `45s` (`maxVUs: 2m000`) | Sudden traffic burst (~4,824 requests) exceeding PHP-FPM workers and Postgres connection limits. |
+| **`spike`** *(default)* | Ramping arrival rate (`10 -> 20 -> 250 -> 10` req/s) | `45s` (`maxVUs: 2,000`) | Sudden traffic burst (~4,824 requests) exceeding PHP-FPM workers and Postgres connection limits. |
 | **`duplicate_storm`** | Constant arrival rate (`150` req/s across 20 colliding IDs) | `20s` (`maxVUs: 1,500`) | High-concurrency idempotency deduplication and lock contention (`200` vs `202`). |
 | **`mixed_traffic`** | Ramping webhook spike (`10 -> 200 -> 10` req/s) + `15` req/s `/up` user traffic | `40s` (`maxVUs: 1,500`) | App responsiveness and end-user latency under simultaneous webhook DDoS load. |
 
@@ -87,13 +90,13 @@ Switch between three deployment architectures dynamically using the `TOPOLOGY` v
 
 | Topology | Buffer Driver | Buffer Consumer | Queue Connection | Active Daemons | Drain Timeout |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`worker`** *(default)* | `redis` | `daemon` | `redis` | `worker` (`queue:work`), `stream-consumer` (`webhook-shield:consume`), `scheduler` (`schedule:work`) | `120s` |
-| **`scheduler`** | `redis` | `queue` | `redis` | `worker` (`queue:work`), `scheduler` (`schedule:work`) | `360s` |
-| **`db-only`** | `database` | `queue` | `database` | `worker` (`queue:work`), `scheduler` (`schedule:work`) | `360s` |
+| **`worker`** *(default)* | `redis` | `daemon` | `redis` | `worker` (6× `queue:work`), `stream-consumer` (`webhook-shield:consume`), `scheduler` (`schedule:work`) | `800s` |
+| **`scheduler`** | `redis` | `queue` | `redis` | `worker` (6× `queue:work`), `scheduler` (`schedule:work`) | `360s` |
+| **`db-only`** | `database` | `queue` | `database` | `worker` (6× `queue:work`), `scheduler` (`schedule:work`) | `360s` |
 
 ### How Each Topology Works
 
-1. **`worker` (Full Production Setup):** Incoming webhooks are deduplicated via Lua and appended to provider-sharded Redis Streams. A dedicated continuous daemon (`php artisan webhook-shield:consume`) drains the stream in real time into Postgres and dispatches `ProcessWebhookJob` onto Redis for `queue:work`.
+1. **`worker` (Full Production Setup):** Incoming webhooks are deduplicated via Lua and appended to provider-sharded Redis Streams. A dedicated continuous daemon (`php artisan webhook-shield:consume`) drains the stream in real time into Postgres and bulk-dispatches `ProcessWebhookJob` onto Redis for `queue:work`.
 2. **`scheduler` (Zero-Daemon Redis Setup):** Webhooks buffer in Redis Streams without a dedicated stream consumer container. Laravel's scheduler (`schedule:work`) sweeps batches every minute via `webhook-shield:consume --once` and debounced queue jobs.
 3. **`db-only` (Zero-Redis Setup):** Incoming webhooks bypass Redis entirely and write directly to the SQL transactional outbox (`webhook_shield_events` with `dispatched_at = NULL`). The scheduler relays undispatched rows onto the PostgreSQL `database` queue every minute via `RelayUndispatchedWebhooksCommand`.
 
@@ -101,18 +104,18 @@ Switch between three deployment architectures dynamically using the `TOPOLOGY` v
 
 ## Resource Constraints (`2vCPU / 4GB` Tier)
 
-To simulate a constrained production VPS rather than unconstrained host hardware, `compose.benchmark.yaml` enforces strict CPU and memory limits totaling **2.00 vCPU** and **4096 MB (4 GB) RAM** across all active containers:
+Rather than artificially throttling individual services with rigid per-container CFS quotas, `compose.benchmark.yaml` pins all active containers to the same **`2` host CPU cores (`cpuset: "0,1"`)** and enforces a **4096 MB (4 GB) RAM** cap across the stack. Services naturally share and borrow idle CPU cycles during bursts while `cpu_shares` prioritizes foreground HTTP ingestion (`1024`) over background draining (`512`):
 
-| Service | CPU Limit | Memory Limit | Notes |
-| :--- | :--- | :--- | :--- |
-| **`web` (Nginx)** | `0.15` vCPU | `128 MB` | Reverse proxy handling incoming k6 HTTP connections. |
-| **`php-fpm`** | `0.70` vCPU | `1152 MB` | Xdebug disabled (`XDEBUG_MODE=off`); tuned pool limits. |
-| **`worker`** | `0.30` vCPU | `512 MB` | Runs `php artisan queue:work` with Xdebug disabled. |
-| **`stream-consumer`** | `0.10` vCPU | `128 MB` | Enabled only when `TOPOLOGY=worker` (`--profile stream-worker`). |
-| **`scheduler`** | `0.05` vCPU | `128 MB` | Runs `php artisan schedule:work` for 1-minute sweeps and outbox relay. |
-| **`postgres`** | `0.50` vCPU | `1536 MB` | Uses isolated `postgres-data-benchmark` volume (`max_connections=60`). |
-| **`redis`** | `0.20` vCPU | `512 MB` | Configured with `maxmemory 384mb` and `noeviction` policy. |
-| **Total** | **`2.00` vCPU** | **`4096 MB`** | |
+| Service | CPU Pinning (`cpuset`) | Relative Weight (`cpu_shares`) | Memory Limit | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| **`web` (Nginx)** | `0,1` | `1024` | `128 MB` | Reverse proxy handling incoming k6 HTTP connections. |
+| **`php-fpm`** | `0,1` | `1024` | `1152 MB` | Xdebug disabled (`XDEBUG_MODE=off`); tuned pool limits. |
+| **`worker`** | `0,1` | `512` | `512 MB` | Runs 6 concurrent `php artisan queue:work --sleep=0.1` processes (`WORKER_PROCESSES=6`). |
+| **`stream-consumer`** | `0,1` | `512` | `128 MB` | Enabled only when `TOPOLOGY=worker` (`--profile stream-worker`). |
+| **`scheduler`** | `0,1` | `256` | `128 MB` | Runs `php artisan schedule:work` for 1-minute sweeps and outbox relay. |
+| **`postgres`** | `0,1` | `1024` | `1536 MB` | Uses isolated `postgres-data-benchmark` volume (`max_connections=60`). |
+| **`redis`** | `0,1` | `512` | `512 MB` | Configured with `maxmemory 384mb` and `noeviction` policy. |
+| **Total** | **2.00 vCPU (shared)** | — | **4096 MB** | `k6` runs separately on cores `2+` via `taskset`. |
 
 ---
 
