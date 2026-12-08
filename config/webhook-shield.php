@@ -207,7 +207,7 @@ return [
     */
     'buffer' => [
         'driver' => env('WEBHOOK_SHIELD_BUFFER_DRIVER', 'redis'),
-        'consumer' => env('WEBHOOK_SHIELD_BUFFER_CONSUMER', 'daemon'),
+        'consumer' => env('WEBHOOK_SHIELD_BUFFER_CONSUMER', 'queue'),
         'schedule_fallback' => (bool) env('WEBHOOK_SHIELD_BUFFER_SCHEDULE_FALLBACK', true),
         'prefix' => env('WEBHOOK_SHIELD_BUFFER_PREFIX', 'webhook-shield'),
         'consumer_group' => env('WEBHOOK_SHIELD_BUFFER_CONSUMER_GROUP', 'webhook-shield-consumers'),

@@ -53,16 +53,24 @@ case "$TOPOLOGY" in
     DRAIN_TIMEOUT=360
     RESTART_SERVICES="worker scheduler"
     ;;
-  db-only)
+  hybrid)
     PROFILE_ARGS=""
-    export BENCHMARK_QUEUE_CONNECTION="database"
+    export BENCHMARK_QUEUE_CONNECTION="redis"
     export WEBHOOK_SHIELD_BUFFER_DRIVER="database"
     export WEBHOOK_SHIELD_BUFFER_CONSUMER="queue"
     DRAIN_TIMEOUT=360
     RESTART_SERVICES="worker scheduler"
     ;;
+  db-only)
+    PROFILE_ARGS=""
+    export BENCHMARK_QUEUE_CONNECTION="database"
+    export WEBHOOK_SHIELD_BUFFER_DRIVER="database"
+    export WEBHOOK_SHIELD_BUFFER_CONSUMER="queue"
+    DRAIN_TIMEOUT=480
+    RESTART_SERVICES="worker scheduler"
+    ;;
   *)
-    echo "❌ Unknown topology: '$TOPOLOGY' (expected: worker | scheduler | db-only)"
+    echo "❌ Unknown topology: '$TOPOLOGY' (expected: worker | scheduler | hybrid | db-only)"
     exit 1
     ;;
 esac

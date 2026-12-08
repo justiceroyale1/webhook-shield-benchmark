@@ -78,27 +78,35 @@ make bench-run TIER=4vcpu-8gb K6_CPUSET=4-7
 
 | Scenario | Load Profile | Duration & Scale | What It Tests |
 | :--- | :--- | :--- | :--- |
-| **`spike`** *(default)* | Ramping arrival rate (`10 -> 20 -> 250 -> 10` req/s) | `45s` (`maxVUs: 2,000`) | Sudden traffic burst (~4,824 requests) exceeding PHP-FPM workers and Postgres connection limits. |
-| **`duplicate_storm`** | Constant arrival rate (`150` req/s across 20 colliding IDs) | `20s` (`maxVUs: 1,500`) | High-concurrency idempotency deduplication and lock contention (`200` vs `202`). |
-| **`mixed_traffic`** | Ramping webhook spike (`10 -> 200 -> 10` req/s) + `15` req/s `/up` user traffic | `40s` (`maxVUs: 1,500`) | App responsiveness and end-user latency under simultaneous webhook DDoS load. |
+| **`spike`** *(default)* | Ramping arrival rate (`10 -> 20 -> 250 -> 10` req/s) | `45s` (`2,000` pre-allocated / `2,500` max VUs) | Sudden traffic burst (~4,824 requests) exceeding PHP-FPM workers and Postgres connection limits. |
+| **`duplicate_storm`** | Constant arrival rate (`150` req/s across 20 colliding IDs) | `20s` (`1,500` pre-allocated / `2,000` max VUs) | High-concurrency idempotency deduplication and lock contention (`200` vs `202`). |
+| **`mixed_traffic`** | Ramping webhook spike (`10 -> 200 -> 10` req/s) + `15` req/s `/up` user traffic | `40s` (`1,650` pre-allocated / `2,200` max VUs combined) | App responsiveness and end-user latency under simultaneous webhook DDoS load. |
 
 ---
 
+## Performance & Benchmarks
+
+Webhook Shield is tested under CPU- and memory-constrained Docker environments (`2vcpu-4gb`) across traffic spikes, concurrent duplicate storms, and noisy-neighbor workloads.
+
+See [BENCHMARK.md](BENCHMARK.md) for full methodology, topology comparisons (`worker`, `scheduler`, `hybrid`, `db-only`), and reproduction steps.
+
 ## Benchmark Topologies
 
-Switch between three deployment architectures dynamically using the `TOPOLOGY` variable:
+Switch between four deployment architectures dynamically using the `TOPOLOGY` variable:
 
 | Topology | Buffer Driver | Buffer Consumer | Queue Connection | Active Daemons | Drain Timeout |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`worker`** *(default)* | `redis` | `daemon` | `redis` | `worker` (6× `queue:work`), `stream-consumer` (`webhook-shield:consume`), `scheduler` (`schedule:work`) | `800s` |
 | **`scheduler`** | `redis` | `queue` | `redis` | `worker` (6× `queue:work`), `scheduler` (`schedule:work`) | `360s` |
+| **`hybrid`** | `database` | `queue` | `redis` | `worker` (6× `queue:work`), `scheduler` (`schedule:work`) | `360s` |
 | **`db-only`** | `database` | `queue` | `database` | `worker` (6× `queue:work`), `scheduler` (`schedule:work`) | `360s` |
 
 ### How Each Topology Works
 
 1. **`worker` (Full Production Setup):** Incoming webhooks are deduplicated via Lua and appended to provider-sharded Redis Streams. A dedicated continuous daemon (`php artisan webhook-shield:consume`) drains the stream in real time into Postgres and bulk-dispatches `ProcessWebhookJob` onto Redis for `queue:work`.
 2. **`scheduler` (Zero-Daemon Redis Setup):** Webhooks buffer in Redis Streams without a dedicated stream consumer container. Laravel's scheduler (`schedule:work`) sweeps batches every minute via `webhook-shield:consume --once` and debounced queue jobs.
-3. **`db-only` (Zero-Redis Setup):** Incoming webhooks bypass Redis entirely and write directly to the SQL transactional outbox (`webhook_shield_events` with `dispatched_at = NULL`). The scheduler relays undispatched rows onto the PostgreSQL `database` queue every minute via `RelayUndispatchedWebhooksCommand`.
+3. **`hybrid` (Transactional Outbox + Redis Queue):** Incoming webhooks write directly to the PostgreSQL transactional outbox (`webhook_shield_events` with `dispatched_at = NULL`) for immediate SQL durability upon `202 Accepted`, then offload `ProcessWebhookJob` execution onto fast Redis-backed `queue:work` workers (with `RelayUndispatchedWebhooksCommand` as a self-healing fallback).
+4. **`db-only` (Zero-Redis Setup):** Incoming webhooks bypass Redis entirely and write directly to the SQL transactional outbox (`webhook_shield_events` with `dispatched_at = NULL`). The scheduler relays undispatched rows onto the PostgreSQL `database` queue every minute via `RelayUndispatchedWebhooksCommand`.
 
 ---
 

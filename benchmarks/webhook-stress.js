@@ -30,8 +30,8 @@ const SCENARIOS = {
             executor: 'ramping-arrival-rate',
             startRate: 10,
             timeUnit: '1s',
-            preAllocatedVUs: 250,
-            maxVUs: 2000,
+            preAllocatedVUs: 2000,
+            maxVUs: 2500,
             gracefulStop: '45s',
             stages: [
                 { target: 20, duration: '10s' },
@@ -48,8 +48,8 @@ const SCENARIOS = {
             rate: 150,
             timeUnit: '1s',
             duration: '20s',
-            preAllocatedVUs: 200,
-            maxVUs: 1500,
+            preAllocatedVUs: 1500,
+            maxVUs: 2000,
             gracefulStop: '30s',
         },
     },
@@ -60,8 +60,8 @@ const SCENARIOS = {
             executor: 'ramping-arrival-rate',
             startRate: 10,
             timeUnit: '1s',
-            preAllocatedVUs: 200,
-            maxVUs: 1500,
+            preAllocatedVUs: 1500,
+            maxVUs: 2000,
             gracefulStop: '45s',
             stages: [
                 { target: 200, duration: '30s' },
@@ -74,8 +74,8 @@ const SCENARIOS = {
             rate: 15,
             timeUnit: '1s',
             duration: '40s',
-            preAllocatedVUs: 30,
-            maxVUs: 150,
+            preAllocatedVUs: 150,
+            maxVUs: 200,
         },
     },
 };
@@ -183,4 +183,3 @@ export function hitNormalAppRoute() {
         'user latency < 300ms': (r) => r.timings.duration < 300,
     });
 }
-
