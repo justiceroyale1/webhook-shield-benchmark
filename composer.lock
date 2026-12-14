@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cd82cc17f4a112b7ee1096c73d651143",
+    "content-hash": "b6ac5e55656cd37b7c9d67cb317bb586",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1289,16 +1289,16 @@
         },
         {
             "name": "justiceroyale1/laravel-webhook-shield",
-            "version": "dev-main",
+            "version": "v0.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/justiceroyale1/laravel-webhook-shield.git",
-                "reference": "d2156d643906bc6a21ac3a5732c082caceba360a"
+                "reference": "be5ed5c6c611a99c724a2ffe1796de36cf29d349"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/justiceroyale1/laravel-webhook-shield/zipball/d2156d643906bc6a21ac3a5732c082caceba360a",
-                "reference": "d2156d643906bc6a21ac3a5732c082caceba360a",
+                "url": "https://api.github.com/repos/justiceroyale1/laravel-webhook-shield/zipball/be5ed5c6c611a99c724a2ffe1796de36cf29d349",
+                "reference": "be5ed5c6c611a99c724a2ffe1796de36cf29d349",
                 "shasum": ""
             },
             "require": {
@@ -1308,13 +1308,14 @@
                 "php": "^8.4 || ^8.5"
             },
             "require-dev": {
+                "larastan/larastan": "^3.0",
                 "laravel/pint": "^1.24",
-                "orchestra/testbench": "^10.0 || ^11.0",
+                "odinns/phpstan-pest-this": "^1.0",
+                "orchestra/testbench": "^10.0 || ^11.3",
                 "pestphp/pest": "^4.2",
                 "pestphp/pest-plugin-laravel": "^4.0",
                 "phpstan/phpstan": "^2.1"
             },
-            "default-branch": true,
             "type": "library",
             "extra": {
                 "laravel": {
@@ -1328,36 +1329,22 @@
                     "WebhookShield\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "WebhookShield\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "test": [
-                    "pest"
-                ],
-                "analyse": [
-                    "phpstan analyse"
-                ],
-                "format": [
-                    "pint"
-                ],
-                "check": [
-                    "@test",
-                    "@analyse",
-                    "@format"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
             "description": "Self-hosted webhook ingestion, buffering, retries and delivery monitoring for Laravel.",
             "support": {
-                "source": "https://github.com/justiceroyale1/laravel-webhook-shield/tree/main",
-                "issues": "https://github.com/justiceroyale1/laravel-webhook-shield/issues"
+                "issues": "https://github.com/justiceroyale1/laravel-webhook-shield/issues",
+                "source": "https://github.com/justiceroyale1/laravel-webhook-shield/tree/v0.1.0"
             },
-            "time": "2026-12-06T21:24:44+00:00"
+            "funding": [
+                {
+                    "url": "https://github.com/justiceroyale1",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-12-14T01:16:59+00:00"
         },
         {
             "name": "laravel/chisel",
@@ -11724,14 +11711,12 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "justiceroyale1/laravel-webhook-shield": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }

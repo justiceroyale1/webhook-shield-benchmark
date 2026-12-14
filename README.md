@@ -23,7 +23,7 @@ cd webhook-shield-benchmark
 
 ### 2. Initialize the Environment
 
-Run `make setup` to install Composer dependencies (`PHP ^8.3`, `Laravel ^13.17`, and `justiceroyale1/laravel-webhook-shield:dev-main` from GitHub), copy `.env.example` to `.env`, generate an application key, and run database migrations:
+Run `make setup` to install Composer dependencies (`PHP:^8.3`, `Laravel:^13.17`, and `justiceroyale1/laravel-webhook-shield:^0.1.0` from GitHub), copy `.env.example` to `.env`, generate an application key, and run database migrations:
 
 ```bash
 make setup
