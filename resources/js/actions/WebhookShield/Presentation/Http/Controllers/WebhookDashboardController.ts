@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::overview
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
 * @route '/webhook-shield'
 */
 export const overview = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ overview.definition = {
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::overview
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
 * @route '/webhook-shield'
 */
 overview.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ overview.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::overview
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
 * @route '/webhook-shield'
 */
 overview.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ overview.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::overview
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
 * @route '/webhook-shield'
 */
 overview.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ overview.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::overview
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
 * @route '/webhook-shield'
 */
 const overviewForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const overviewForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::overview
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
 * @route '/webhook-shield'
 */
 overviewForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ overviewForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::overview
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:26
 * @route '/webhook-shield'
 */
 overviewForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ overview.form = overviewForm
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::events
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
 * @route '/webhook-shield/events'
 */
 export const events = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ events.definition = {
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::events
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
 * @route '/webhook-shield/events'
 */
 events.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ events.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::events
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
 * @route '/webhook-shield/events'
 */
 events.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -116,7 +116,7 @@ events.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::events
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
 * @route '/webhook-shield/events'
 */
 events.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -126,7 +126,7 @@ events.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::events
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
 * @route '/webhook-shield/events'
 */
 const eventsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -136,7 +136,7 @@ const eventsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::events
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
 * @route '/webhook-shield/events'
 */
 eventsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -146,7 +146,7 @@ eventsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::events
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:33
 * @route '/webhook-shield/events'
 */
 eventsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -163,7 +163,7 @@ events.form = eventsForm
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::event
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
 * @route '/webhook-shield/events/{event}'
 */
 export const event = (args: { event: string | number | { id: string | number } } | [event: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -178,7 +178,7 @@ event.definition = {
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::event
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
 * @route '/webhook-shield/events/{event}'
 */
 event.url = (args: { event: string | number | { id: string | number } } | [event: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
@@ -211,7 +211,7 @@ event.url = (args: { event: string | number | { id: string | number } } | [event
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::event
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
 * @route '/webhook-shield/events/{event}'
 */
 event.get = (args: { event: string | number | { id: string | number } } | [event: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -221,7 +221,7 @@ event.get = (args: { event: string | number | { id: string | number } } | [event
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::event
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
 * @route '/webhook-shield/events/{event}'
 */
 event.head = (args: { event: string | number | { id: string | number } } | [event: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -231,7 +231,7 @@ event.head = (args: { event: string | number | { id: string | number } } | [even
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::event
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
 * @route '/webhook-shield/events/{event}'
 */
 const eventForm = (args: { event: string | number | { id: string | number } } | [event: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -241,7 +241,7 @@ const eventForm = (args: { event: string | number | { id: string | number } } | 
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::event
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
 * @route '/webhook-shield/events/{event}'
 */
 eventForm.get = (args: { event: string | number | { id: string | number } } | [event: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -251,7 +251,7 @@ eventForm.get = (args: { event: string | number | { id: string | number } } | [e
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::event
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:42
 * @route '/webhook-shield/events/{event}'
 */
 eventForm.head = (args: { event: string | number | { id: string | number } } | [event: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -268,7 +268,7 @@ event.form = eventForm
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::replay
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:54
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:54
 * @route '/webhook-shield/events/{id}/replay'
 */
 export const replay = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -283,7 +283,7 @@ replay.definition = {
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::replay
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:54
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:54
 * @route '/webhook-shield/events/{id}/replay'
 */
 replay.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -310,7 +310,7 @@ replay.url = (args: { id: string | number } | [id: string | number ] | string | 
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::replay
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:54
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:54
 * @route '/webhook-shield/events/{id}/replay'
 */
 replay.post = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -320,7 +320,7 @@ replay.post = (args: { id: string | number } | [id: string | number ] | string |
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::replay
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:54
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:54
 * @route '/webhook-shield/events/{id}/replay'
 */
 const replayForm = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -330,7 +330,7 @@ const replayForm = (args: { id: string | number } | [id: string | number ] | str
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::replay
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:54
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:54
 * @route '/webhook-shield/events/{id}/replay'
 */
 replayForm.post = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -342,7 +342,7 @@ replay.form = replayForm
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::replayMany
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:71
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:71
 * @route '/webhook-shield/events/replay-bulk'
 */
 export const replayMany = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -357,7 +357,7 @@ replayMany.definition = {
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::replayMany
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:71
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:71
 * @route '/webhook-shield/events/replay-bulk'
 */
 replayMany.url = (options?: RouteQueryOptions) => {
@@ -366,7 +366,7 @@ replayMany.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::replayMany
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:71
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:71
 * @route '/webhook-shield/events/replay-bulk'
 */
 replayMany.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -376,7 +376,7 @@ replayMany.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::replayMany
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:71
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:71
 * @route '/webhook-shield/events/replay-bulk'
 */
 const replayManyForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -386,7 +386,7 @@ const replayManyForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::replayMany
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:71
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:71
 * @route '/webhook-shield/events/replay-bulk'
 */
 replayManyForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -398,7 +398,7 @@ replayMany.form = replayManyForm
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::purge
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:83
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:83
 * @route '/webhook-shield/events'
 */
 export const purge = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -413,7 +413,7 @@ purge.definition = {
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::purge
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:83
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:83
 * @route '/webhook-shield/events'
 */
 purge.url = (options?: RouteQueryOptions) => {
@@ -422,7 +422,7 @@ purge.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::purge
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:83
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:83
 * @route '/webhook-shield/events'
 */
 purge.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -432,7 +432,7 @@ purge.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::purge
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:83
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:83
 * @route '/webhook-shield/events'
 */
 const purgeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -447,7 +447,7 @@ const purgeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => 
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookDashboardController::purge
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:83
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookDashboardController.php:83
 * @route '/webhook-shield/events'
 */
 purgeForm.delete = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

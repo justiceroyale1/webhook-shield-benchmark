@@ -5,6 +5,7 @@ namespace App\Providers;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -36,6 +37,12 @@ class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
         );
+
+        Gate::define('viewWebhookShield', function ($user) {
+            return in_array($user->email, [
+                'test@example.com',
+            ]);
+        });
 
         Password::defaults(fn (): ?Password => app()->isProduction()
             ? Password::min(12)

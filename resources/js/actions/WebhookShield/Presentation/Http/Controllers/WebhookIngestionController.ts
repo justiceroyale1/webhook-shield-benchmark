@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookIngestionController::__invoke
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookIngestionController.php:18
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookIngestionController.php:19
 * @route '/webhook-shield/ingest/{source}'
 */
 const WebhookIngestionController = (args: { source: string | number } | [source: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ WebhookIngestionController.definition = {
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookIngestionController::__invoke
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookIngestionController.php:18
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookIngestionController.php:19
 * @route '/webhook-shield/ingest/{source}'
 */
 WebhookIngestionController.url = (args: { source: string | number } | [source: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ WebhookIngestionController.url = (args: { source: string | number } | [source: s
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookIngestionController::__invoke
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookIngestionController.php:18
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookIngestionController.php:19
 * @route '/webhook-shield/ingest/{source}'
 */
 WebhookIngestionController.post = (args: { source: string | number } | [source: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ WebhookIngestionController.post = (args: { source: string | number } | [source: 
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookIngestionController::__invoke
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookIngestionController.php:18
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookIngestionController.php:19
 * @route '/webhook-shield/ingest/{source}'
 */
 const WebhookIngestionControllerForm = (args: { source: string | number } | [source: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const WebhookIngestionControllerForm = (args: { source: string | number } | [sou
 
 /**
 * @see \WebhookShield\Presentation\Http\Controllers\WebhookIngestionController::__invoke
-* @see laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookIngestionController.php:18
+* @see vendor/justiceroyale1/laravel-webhook-shield/src/Presentation/Http/Controllers/WebhookIngestionController.php:19
 * @route '/webhook-shield/ingest/{source}'
 */
 WebhookIngestionControllerForm.post = (args: { source: string | number } | [source: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
