@@ -7,11 +7,13 @@ Webhook Shield is benchmarked against a standard synchronous Laravel webhook con
 ## Test Environment
 
 * **Hardware Tier:** `2vcpu-4gb` (`CPUSET=0,1` pinned to application services; `k6` load generator isolated to separate host CPU cores via `K6_CPUSET`)
-* **Runtime:** PHP 8.3 (PHP-FPM + OPcache enabled), Laravel 11.x
+* **Runtime:** PHP 8.5 (PHP-FPM + OPcache enabled), Laravel 13.43.0
 * **Datastores:** PostgreSQL, Redis
 * **Configuration Defaults:** `drain_batch_size => 500`, `drain_max_batches => 20`, `max_stream_length => 100000`, `strict_json_validation => false`
 * **Providers Tested:** Stripe (HMAC-SHA256 hex + timestamp), GitHub (SHA-256 hex), Shopify (HMAC-SHA256 base64)
-* **Baseline Definition:** A standard Laravel controller that verifies the HMAC signature, checks PostgreSQL for duplicate event IDs, persists the webhook row, and dispatches a background job synchronously before returning `200 OK`.
+* **Baseline Definition:** A standard Laravel controller that verifies the HMAC signature, then does the work (one database insert and a 150 ms delay) before returning `200 OK`. It does not check for duplicates.
+
+> **Note:** Redis ran **without the append-only file** in these benchmarks, so a Redis crash could lose webhooks that were already accepted. Turning it on makes Redis write more to disk. Its effect on these figures has not been measured.
 
 ---
 
