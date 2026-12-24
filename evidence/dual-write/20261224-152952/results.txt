@@ -1,0 +1,16 @@
+Experiment: A1-no-after-commit
+Result: PASS
+Details: Database record persisted; queue dispatch failed with HTTP 500.
+----------------------------------------
+Experiment: B1-no-after-commit
+Result: PASS
+Details: Worker executed before rollback and could not find the event.
+----------------------------------------
+Experiment: A2-with-after-commit
+Result: PASS
+Details: Database record persisted; queue dispatch failed with HTTP 500.
+----------------------------------------
+Experiment: B2-with-after-commit
+Result: PASS
+Details: Rollback discarded the after-commit job.
+----------------------------------------

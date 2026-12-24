@@ -1,12 +1,16 @@
 # Default stacks
 DEV_COMPOSE = docker compose -f compose.dev.yaml
 BENCH_COMPOSE = docker compose -f compose.dev.yaml -f compose.benchmark.yaml
+EXPERIMENT_COMPOSE = docker compose -f compose.dev.yaml -f compose.benchmark.yaml -f compose.experiments.yaml
 
 # Default benchmark arguments (e.g., make bench-run SOURCE=github SCENARIO=spike TOPOLOGY=scheduler TIER=4vcpu-8gb)
 SOURCE ?= stripe
 SCENARIO ?= spike
 TOPOLOGY ?= worker
 TIER ?= 2vcpu-4gb
+
+# Experiment to execute (e.g. make experiments EXPERIMENT=dual-write)
+EXPERIMENT ?= dual-write
 
 # Automatically map TIER to default CPU cores unless CPUSET is explicitly passed
 ifeq ($(TIER),1vcpu-2gb)
@@ -40,7 +44,7 @@ else
   $(error Invalid TOPOLOGY '$(TOPOLOGY)'. Expected: worker | scheduler | db-only)
 endif
 
-.PHONY: dev dev-down bench bench-down bench-reset bench-run bench-shell artisan composer setup stats
+.PHONY: dev dev-down bench bench-down bench-reset bench-run bench-shell artisan composer setup stats experiments experiments-down
 
 ## --- Normal Development (Unconstrained) ---
 dev:
@@ -89,3 +93,12 @@ setup:
 ## --- Monitor Live CPU / RAM Limits ---
 stats:
 	docker stats
+
+## --- Reproducible Failure Experiments ---
+experiments:
+	@$(TIER_ENV) \
+		BENCHMARK_QUEUE_CONNECTION=redis \
+		./experiments/$(EXPERIMENT)/run.sh
+
+experiments-down:
+	$(EXPERIMENT_COMPOSE) down

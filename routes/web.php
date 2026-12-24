@@ -1,25 +1,31 @@
 <?php
 
 use App\Http\Controllers\BaselineWebhookController;
+use App\Http\Controllers\DualWriteProofController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
+Route::prefix('experiments/dual-write')
+    ->withoutMiddleware([PreventRequestForgery::class])
+    ->group(function () {
+        Route::post('/dispatch-failure', [
+            DualWriteProofController::class,
+            'dispatchFailure',
+        ]);
+
+        Route::post('/rollback', [
+            DualWriteProofController::class,
+            'rollback',
+        ]);
+    });
+
+// Baseline Test
 Route::post('/webhooks/baseline/{source}', BaselineWebhookController::class)
     ->withoutMiddleware([PreventRequestForgery::class]);
-
-Route::get('/debug-auth', function () {
-    return [
-        'logged_in' => auth()->check(),
-        'email' => auth()->user()?->email,
-        'can_view' => Gate::allows('viewWebhookShield'),
-        'env' => app()->environment(),
-    ];
-})->middleware('web');
 
 Route::inertia('/', 'Welcome')->name('home');
 

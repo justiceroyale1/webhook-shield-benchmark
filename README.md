@@ -127,6 +127,51 @@ Rather than artificially throttling individual services with rigid per-container
 
 ---
 
+## Reproducible Failure Experiments
+
+Run the dedicated experiments to verify database and queue failure behaviour under controlled conditions.
+
+### Setup
+
+Apply the database migrations and start the required services:
+
+```bash
+make bench
+make artisan cmd="migrate --force"
+```
+
+The experiment configuration extends the existing development and benchmark Compose files:
+
+- `compose.dev.yaml`
+- `compose.benchmark.yaml`
+- `compose.experiments.yaml`
+
+The experiment-specific override configures a dedicated queue worker for the test suite.
+
+### Run
+
+Execute all experiments:
+
+```bash
+make experiments
+```
+
+Inspect the merged Compose configuration:
+
+```bash
+docker compose \
+    -f compose.dev.yaml \
+    -f compose.benchmark.yaml \
+    -f compose.experiments.yaml \
+    config
+```
+
+Results and diagnostic evidence are saved under `evidence/dual-write/`. The command exits with a non-zero status if any experiment fails.
+
+See [EXPERIMENTS.md](EXPERIMENTS.md) for the experiment scenarios, expected outcomes, implementation details, and full execution procedure.
+
+---
+
 ## Useful Makefile Commands
 
 * **Monitor live container CPU/RAM usage during a test:**

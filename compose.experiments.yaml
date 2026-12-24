@@ -1,0 +1,6 @@
+name: test-webhook-benchmark
+
+services:
+  worker:
+    command: >
+      php artisan queue:work redis --queue=dual-write-proof,webhooks,default --sleep=0.1 --tries=1 --max-time=3600
