@@ -1,4 +1,0 @@
-HTTP status: 200
-Database records: 0
-Queue depth: 0
-Worker acknowledgement: missing

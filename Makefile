@@ -9,8 +9,8 @@ SCENARIO ?= spike
 TOPOLOGY ?= worker
 TIER ?= 2vcpu-4gb
 
-# Experiment to execute (e.g. make experiments EXPERIMENT=dual-write)
-EXPERIMENT ?= dual-write
+# Experiments to run, by name (e.g. make experiments EXPERIMENT=dual-write). Runs them all by default
+EXPERIMENT ?= $(patsubst experiments/%/run.sh,%,$(wildcard experiments/*/run.sh))
 
 # Automatically map TIER to default CPU cores unless CPUSET is explicitly passed
 ifeq ($(TIER),1vcpu-2gb)
@@ -96,9 +96,12 @@ stats:
 
 ## --- Reproducible Failure Experiments ---
 experiments:
-	@$(TIER_ENV) \
-		BENCHMARK_QUEUE_CONNECTION=redis \
-		./experiments/$(EXPERIMENT)/run.sh
+	@failed=""; \
+	for experiment in $(EXPERIMENT); do \
+		$(TIER_ENV) BENCHMARK_QUEUE_CONNECTION=redis \
+			bash ./experiments/$$experiment/run.sh || failed="$$failed $$experiment"; \
+	done; \
+	if [ -n "$$failed" ]; then echo "FAILED:$$failed"; exit 1; fi
 
 experiments-down:
 	$(EXPERIMENT_COMPOSE) down

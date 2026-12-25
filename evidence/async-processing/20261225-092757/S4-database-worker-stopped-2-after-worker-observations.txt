@@ -1,0 +1,2 @@
+Expected: STATUS=delivered JOBS_WAITING=0 HANDLED=1 REDIS=stopped
+Actual:   STATUS=delivered JOBS_WAITING=0 HANDLED=1 REDIS=stopped

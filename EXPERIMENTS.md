@@ -10,7 +10,7 @@ This page lists the experiments and explains how to run them. Each completed exp
 
 | Part | Article | Experiments | Completed |
 | :--- | :--- | :--- | :--- |
-| **1** | Beyond `Job::dispatch()`: Why Laravel Webhooks Need Durable Ingestion | Storing a webhook safely before replying | `1` |
+| **1** | Beyond `Job::dispatch()`: Why Laravel Webhooks Need Durable Ingestion | Storing a webhook safely before replying | `5` |
 | **2** | Building a Resilient Webhook Pipeline in Laravel with Redis Streams and SQL Outbox | Storing webhooks in Redis or a database, and recovering from outages | `0` |
 | **3** | Handling Webhook Failures: Retries, Crash Recovery, Idempotency and Replay | Recovering when processing fails | `0` |
 | **4** | How Much Can a Laravel Webhook Pipeline Handle? Benchmarking Redis Streams and SQL Outbox | Measuring ingestion, processing and recovery | `0` |
@@ -25,7 +25,11 @@ The experiments for each part are published with its article. An experiment is l
 
 | Experiment | Question | Command | Latest Result |
 | :--- | :--- | :--- | :--- |
-| [Dual-write failure](docs/article-proofs/part-1/dual-write-failure.md) | If an app saves a webhook and then dispatches a job, can one succeed without the other? | `make experiments EXPERIMENT=dual-write` | **4 of 4 passed**, 24 December 2026 |
+| [Dual-write failure](docs/article-proofs/part-1/dual-write-failure.md) | If an app saves a webhook and then dispatches a job, can one succeed without the other? | `make experiments EXPERIMENT=dual-write` | **4 of 4 passed**, 25 December 2026 |
+| [Durable acknowledgement](docs/article-proofs/part-1/durable-acknowledgement.md) | Does Webhook Shield accept a webhook only after storing it? | `make experiments EXPERIMENT=durable-ack` | **10 of 10 passed**, 25 December 2026 |
+| [Asynchronous processing](docs/article-proofs/part-1/asynchronous-processing.md) | Does Webhook Shield reply before the webhook is processed? | `make experiments EXPERIMENT=async-processing` | **8 of 8 passed**, 25 December 2026 |
+| [Provider retry](docs/article-proofs/part-1/provider-retry.md) | Is a webhook still processed after its job is lost, its handler fails or the worker crashes? | `make experiments EXPERIMENT=provider-retry` | **9 of 9 passed**, 25 December 2026 |
+| [Queue loss](docs/article-proofs/part-1/queue-loss.md) | Do waiting jobs and stored webhooks survive a crash, a full cache or a cleared cache? | `make experiments EXPERIMENT=queue-loss` | **11 of 11 passed**, 25 December 2026 |
 
 ---
 
@@ -60,6 +64,9 @@ make setup
 # 2. Run one experiment by name
 make experiments EXPERIMENT=dual-write
 
+# Or run all of them
+make experiments
+
 # 3. Stop the containers when you are done
 make experiments-down
 ```
@@ -72,6 +79,8 @@ make artisan cmd="migrate --force"
 ```
 
 `make experiments` exits with a non-zero status if any check fails.
+
+The experiments change the queue worker's settings. Run `make bench` before the next benchmark to put them back.
 
 > **Warning:** Experiments stop and restart services, and delete their own test data. Run them only against this benchmark setup.
 
@@ -96,6 +105,7 @@ Each experiment's page records:
 | What | Where |
 | :--- | :--- |
 | Script that runs the experiment and checks the results | `experiments/<experiment>/run.sh` |
+| Helpers shared by every script | `experiments/lib/common.sh` |
 | Evidence from each run | `evidence/<experiment>/<date>-<time>/` |
 | Page with the method, results and limits | `docs/article-proofs/part-<number>/<experiment>.md` |
 | Entry in this file | **Completed Experiments**, once it has passed |

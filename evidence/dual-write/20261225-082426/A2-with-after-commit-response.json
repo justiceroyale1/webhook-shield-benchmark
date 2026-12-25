@@ -1,0 +1,1 @@
+{"event_id":"dw_A2-with-after-commit_1798183498_19978","database_committed":true,"dispatch_succeeded":false,"error":"php_network_getaddresses: getaddrinfo for redis failed: Name or service not known"}

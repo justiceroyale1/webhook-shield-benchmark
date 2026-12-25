@@ -1,0 +1,4 @@
+HTTP status: 500
+Database records before: 0
+Database records after: 1
+Queue depth: 0

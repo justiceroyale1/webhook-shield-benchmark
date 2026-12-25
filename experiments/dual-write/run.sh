@@ -1,147 +1,15 @@
 #!/usr/bin/env bash
 
-set -Eeuo pipefail
+EXPERIMENT="dual-write"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 
-# ---------------------------------------------------------
-# Configuration
-# ---------------------------------------------------------
-
-SOURCE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-cd "$SOURCE_DIR"
-
-# Load .env values needed by this script.
-if [[ -f .env ]]; then
-    while IFS='=' read -r key value; do
-        [[ -z "$key" || "$key" =~ ^[[:space:]]*# ]] && continue
-        [[ "$key" == "UID" || "$key" == "EUID" ]] && continue
-
-        value="${value%$'\r'}"
-        value="${value%\"}"
-        value="${value#\"}"
-        value="${value%\'}"
-        value="${value#\'}"
-
-        export "$key=$value"
-    done < .env
-fi
-
-COMPOSE_FILES=(
-    -f compose.dev.yaml
-    -f compose.benchmark.yaml
-    -f compose.experiments.yaml
-)
-
-COMPOSE=(
-    docker compose
-    --profile stream-worker
-    "${COMPOSE_FILES[@]}"
-)
-
-BASE_URL="http://127.0.0.1:${NGINX_PORT:-80}"
 ENDPOINT="${BASE_URL}/experiments/dual-write"
-
-DB_USER="${DB_USERNAME:-laravel}"
-DB_NAME="${DB_DATABASE:-app}"
-
 PROOF_QUEUE="dual-write-proof"
 PROOF_TIMEOUT=20
 
-PROOF_DIR="${PROOF_DIR:-evidence/dual-write/$(date +%Y%m%d-%H%M%S)}"
-
-mkdir -p "$PROOF_DIR"
-
-PASS_COUNT=0
-FAIL_COUNT=0
-
-STREAM_CONSUMER_WAS_RUNNING=false
-REDIS_OUTAGE_ACTIVE=false
-
 # ---------------------------------------------------------
-# General helpers
+# Helpers
 # ---------------------------------------------------------
-
-log() {
-    # stderr, so callers can capture a function's result from stdout.
-    echo "[$(date '+%H:%M:%S')] $*" >&2
-}
-
-compose() {
-    "${COMPOSE[@]}" "$@"
-}
-
-record_result() {
-    local name="$1"
-    local passed="$2"
-    local details="$3"
-
-    {
-        echo "Experiment: $name"
-        echo "Result: $passed"
-        echo "Details: $details"
-        echo "----------------------------------------"
-    } >> "$PROOF_DIR/results.txt"
-
-    if [[ "$passed" == "PASS" ]]; then
-        PASS_COUNT=$((PASS_COUNT + 1))
-        echo "  PASS: $name"
-    else
-        FAIL_COUNT=$((FAIL_COUNT + 1))
-        echo "  FAIL: $name"
-        echo "        $details"
-    fi
-}
-
-# ---------------------------------------------------------
-# Redis helpers
-# ---------------------------------------------------------
-
-redis_command() {
-    compose exec -T redis redis-cli "$@"
-}
-
-wait_for_redis() {
-    local attempt
-
-    for ((attempt = 1; attempt <= 30; attempt++)); do
-        if redis_command PING 2>/dev/null | grep -q PONG; then
-            return 0
-        fi
-
-        sleep 1
-    done
-
-    log "Redis failed to become ready."
-    return 1
-}
-
-ensure_redis_available() {
-    log "Ensuring Redis is running and healthy..."
-
-    compose up -d --wait redis
-    wait_for_redis
-}
-
-reset_redis() {
-    ensure_redis_available
-    REDIS_OUTAGE_ACTIVE=false
-}
-
-queue_depth() {
-    local key
-
-    key=$(
-        redis_command --raw --scan \
-            --pattern '*queues:dual-write-proof' |
-            grep -E 'queues:dual-write-proof$' |
-            head -n 1 || true
-    )
-
-    if [[ -z "$key" ]]; then
-        echo 0
-    else
-        redis_command --raw LLEN "$key" | tr -d '[:space:]'
-    fi
-}
 
 clear_proof_queue() {
     local keys
@@ -185,19 +53,6 @@ wait_for_ack() {
     echo "$acknowledgement"
 }
 
-# ---------------------------------------------------------
-# Database helpers
-# ---------------------------------------------------------
-
-db_query() {
-    compose exec -T postgres \
-        psql -X -q -A -t \
-        -v ON_ERROR_STOP=1 \
-        -U "$DB_USER" \
-        -d "$DB_NAME" \
-        -c "$1" | tr -d '[:space:]'
-}
-
 event_exists() {
     local event_id="$1"
 
@@ -208,139 +63,16 @@ event_exists() {
     "
 }
 
-# ---------------------------------------------------------
-# HTTP helpers
-# ---------------------------------------------------------
-
 send_request() {
     local name="$1"
     local endpoint="$2"
     local event_id="$3"
     local after_commit="$4"
 
-    local response_file="$PROOF_DIR/${name}-response.json"
-    local status
-
-    if status=$(curl \
-        --silent \
-        --show-error \
-        --max-time 45 \
-        --output "$response_file" \
-        --write-out '%{http_code}' \
-        -X POST "$ENDPOINT/$endpoint" \
-        -H 'Content-Type: application/json' \
-        -H 'Accept: application/json' \
-        -d "{
-            \"event_id\": \"$event_id\",
-            \"after_commit\": $after_commit
-        }"); then
-        :
-    else
-        status="000"
-    fi
-
-    echo "$status" > "$PROOF_DIR/${name}-http-status.txt"
-
-    echo "$status"
-}
-
-# ---------------------------------------------------------
-# Stream consumer lifecycle
-# ---------------------------------------------------------
-
-stream_consumer_is_running() {
-    local container
-
-    container=$(compose ps --status running -q stream-consumer)
-
-    [[ -n "$container" ]]
-}
-
-stop_stream_consumer() {
-    if stream_consumer_is_running; then
-        log "Stopping stream consumer..."
-        compose stop stream-consumer
-    else
-        log "Stream consumer is already stopped."
-    fi
-}
-
-restore_stream_consumer() {
-    local restoration_failed=false
-
-    if [[ "$REDIS_OUTAGE_ACTIVE" == true ]] ||
-       [[ "$STREAM_CONSUMER_WAS_RUNNING" == true ]]; then
-
-        if ensure_redis_available; then
-            REDIS_OUTAGE_ACTIVE=false
-        else
-            log "WARNING: Redis could not be restored."
-            restoration_failed=true
-        fi
-    fi
-
-    if [[ "$STREAM_CONSUMER_WAS_RUNNING" == true ]]; then
-        if [[ "$restoration_failed" == false ]]; then
-            log "Restoring stream consumer..."
-
-            if ! compose start stream-consumer; then
-                log "WARNING: Could not restart stream consumer."
-                restoration_failed=true
-            fi
-        else
-            log "Stream consumer remains stopped because Redis is unavailable."
-        fi
-    else
-        log "Stream consumer was not running initially; leaving it stopped."
-    fi
-
-    [[ "$restoration_failed" == false ]]
-}
-
-cleanup() {
-    local exit_code=$?
-
-    trap - EXIT INT TERM
-
-    log "Running experiment cleanup..."
-
-    if ! restore_stream_consumer; then
-        if [[ "$exit_code" -eq 0 ]]; then
-            exit_code=1
-        fi
-    fi
-
-    log "Cleanup completed with exit code $exit_code."
-
-    exit "$exit_code"
-}
-
-# ---------------------------------------------------------
-# Infrastructure
-# ---------------------------------------------------------
-
-start_environment() {
-    log "Starting benchmark infrastructure..."
-
-    # The stream consumer must not interfere with the
-    # queue-worker experiments or deliberate Redis outages.
-    stop_stream_consumer
-
-    compose up -d --wait \
-        web php-fpm postgres redis worker
-
-    wait_for_redis
-
-    log "Restarting PHP-FPM and the queue worker..."
-
-    compose restart php-fpm worker
-    compose up -d --wait web php-fpm worker
-
-    sleep 2
-
-    clear_proof_queue
-
-    log "Infrastructure ready."
+    post_json "$name" "/experiments/dual-write/$endpoint" "{
+        \"event_id\": \"$event_id\",
+        \"after_commit\": $after_commit
+    }"
 }
 
 # ---------------------------------------------------------
@@ -354,6 +86,7 @@ run_dispatch_failure() {
     local event_id="dw_${name}_$(date +%s)_${RANDOM}"
 
     local status
+    local db_before
     local db_count
     local depth
 
@@ -361,13 +94,10 @@ run_dispatch_failure() {
 
     clear_proof_queue
 
-    # Record the outage before stopping Redis so cleanup
-    # can recover even if the next command fails.
-    REDIS_OUTAGE_ACTIVE=true
-
     log "Stopping Redis for the HTTP request..."
     compose stop redis
 
+    db_before=$(event_exists "$event_id")
     status=$(send_request \
         "$name" \
         "dispatch-failure" \
@@ -375,19 +105,21 @@ run_dispatch_failure() {
         "$after_commit")
 
     # Redis must be healthy before inspecting evidence.
-    reset_redis
+    ensure_redis_available
 
     db_count=$(event_exists "$event_id")
-    depth=$(queue_depth)
+    depth=$(queue_depth "$PROOF_QUEUE")
 
     {
         echo "HTTP status: $status"
-        echo "Database records: $db_count"
+        echo "Database records before: $db_before"
+        echo "Database records after: $db_count"
         echo "Queue depth: $depth"
     } > "$PROOF_DIR/${name}-observations.txt"
 
     # Redis connection failure should produce HTTP 500.
-    if [[ "$db_count" == "1" ]] &&
+    if [[ "$db_before" == "0" ]] &&
+       [[ "$db_count" == "1" ]] &&
        [[ "$depth" == "0" ]] &&
        [[ "$status" == "500" ]]; then
 
@@ -396,7 +128,7 @@ run_dispatch_failure() {
 
     else
         record_result "$name" FAIL \
-            "Expected HTTP=500 DB=1 QUEUE=0; got HTTP=$status DB=$db_count QUEUE=$depth"
+            "Expected HTTP=500 DB_BEFORE=0 DB=1 QUEUE=0; got HTTP=$status DB_BEFORE=$db_before DB=$db_count QUEUE=$depth"
     fi
 }
 
@@ -411,19 +143,21 @@ run_rollback() {
     local event_id="dw_${name}_$(date +%s)_${RANDOM}"
 
     local status
+    local db_before
     local db_count
     local depth
     local acknowledgement
 
     log "Running $name (after_commit=$after_commit)..."
 
-    reset_redis
+    ensure_redis_available
     clear_proof_queue
 
     # An earlier Redis outage can make the worker quit, so start it fresh.
     compose restart worker
     sleep 2
 
+    db_before=$(event_exists "$event_id")
     status=$(send_request \
         "$name" \
         "rollback" \
@@ -431,7 +165,7 @@ run_rollback() {
         "$after_commit")
 
     db_count=$(event_exists "$event_id")
-    depth=$(queue_depth)
+    depth=$(queue_depth "$PROOF_QUEUE")
 
     if [[ "$after_commit" == "false" ]]; then
         # The job is dispatched before the transaction rolls back.
@@ -445,15 +179,18 @@ run_rollback() {
 
     {
         echo "HTTP status: $status"
-        echo "Database records: $db_count"
+        echo "Database records before: $db_before"
+        echo "Database records after: $db_count"
         echo "Queue depth: $depth"
         echo "Worker acknowledgement: $acknowledgement"
     } > "$PROOF_DIR/${name}-observations.txt"
 
     if [[ "$after_commit" == "false" ]]; then
 
-        if [[ "$db_count" == "0" ]] &&
+        if [[ "$db_before" == "0" ]] &&
+           [[ "$db_count" == "0" ]] &&
            [[ "$acknowledgement" == "missing" ]] &&
+           [[ "$depth" == "0" ]] &&
            [[ "$status" == "200" ]]; then
 
             record_result "$name" PASS \
@@ -461,12 +198,13 @@ run_rollback() {
 
         else
             record_result "$name" FAIL \
-                "Expected HTTP=200 DB=0 ACK=missing; got HTTP=$status DB=$db_count ACK=$acknowledgement"
+                "Expected HTTP=200 DB_BEFORE=0 DB=0 ACK=missing QUEUE=0; got HTTP=$status DB_BEFORE=$db_before DB=$db_count ACK=$acknowledgement QUEUE=$depth"
         fi
 
     else
 
-        if [[ "$db_count" == "0" ]] &&
+        if [[ "$db_before" == "0" ]] &&
+           [[ "$db_count" == "0" ]] &&
            [[ "$acknowledgement" == "null" ]] &&
            [[ "$depth" == "0" ]] &&
            [[ "$status" == "200" ]]; then
@@ -476,7 +214,7 @@ run_rollback() {
 
         else
             record_result "$name" FAIL \
-                "Expected HTTP=200 DB=0 ACK=null QUEUE=0; got HTTP=$status DB=$db_count ACK=$acknowledgement QUEUE=$depth"
+                "Expected HTTP=200 DB_BEFORE=0 DB=0 ACK=null QUEUE=0; got HTTP=$status DB_BEFORE=$db_before DB=$db_count ACK=$acknowledgement QUEUE=$depth"
         fi
 
     fi
@@ -536,8 +274,6 @@ print_experiment_matrix() {
 # ---------------------------------------------------------
 
 main() {
-    : > "$PROOF_DIR/results.txt"
-
     print_experiment_matrix
 
     echo "Target:   $ENDPOINT"
@@ -545,19 +281,9 @@ main() {
     echo "Evidence: $PROOF_DIR"
     echo
 
-    if stream_consumer_is_running; then
-        STREAM_CONSUMER_WAS_RUNNING=true
-        log "Stream consumer is initially running."
-    else
-        log "Stream consumer is initially stopped."
-    fi
-
-    # Cleanup runs on normal exit, errors, and handled signals.
-    trap cleanup EXIT
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
-
+    enable_cleanup
     start_environment
+    clear_proof_queue
 
     log "PHASE 1: WITHOUT afterCommit()"
 
@@ -570,26 +296,7 @@ main() {
     run_dispatch_failure "A2-with-after-commit" true
     run_rollback "B2-with-after-commit" true
 
-    # -----------------------------------------------------
-    # Final verdict
-    # -----------------------------------------------------
-
-    echo
-    echo "================================================================================"
-    echo " FINAL RESULTS"
-    echo "================================================================================"
-
-    cat "$PROOF_DIR/results.txt"
-
-    echo "--------------------------------------------------------------------------------"
-    printf "PASS: %s\n" "$PASS_COUNT"
-    printf "FAIL: %s\n" "$FAIL_COUNT"
-    echo "Evidence: $PROOF_DIR"
-    echo "================================================================================"
-
-    if [[ "$FAIL_COUNT" -gt 0 ]] || [[ "$PASS_COUNT" -ne 4 ]]; then
-        return 1
-    fi
+    finish 4 || return 1
 
     echo
     echo "ALL FOUR EXPERIMENTS PASSED."

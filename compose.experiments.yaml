@@ -1,6 +1,32 @@
 name: test-webhook-benchmark
 
 services:
+  php-fpm:
+    environment:
+      REDIS_HOST: ${EXPERIMENT_REDIS_HOST:-redis}
+      CACHE_STORE: ${EXPERIMENT_CACHE_STORE:-redis}
+
   worker:
+    environment:
+      CACHE_STORE: ${EXPERIMENT_CACHE_STORE:-redis}
+      # Seconds before a job held by a crashed worker is given to another one
+      REDIS_QUEUE_RETRY_AFTER: ${EXPERIMENT_QUEUE_RETRY_AFTER:-90}
+      DB_QUEUE_RETRY_AFTER: ${EXPERIMENT_QUEUE_RETRY_AFTER:-90}
+      # Handler that records when it finishes, and can be told to work slowly
+      WEBHOOK_SHIELD_STRIPE_HANDLER: App\Webhooks\ExperimentWebhookHandler
     command: >
-      php artisan queue:work redis --queue=dual-write-proof,webhooks,default --sleep=0.1 --tries=1 --max-time=3600
+      php artisan queue:work ${BENCHMARK_QUEUE_CONNECTION:-redis} --queue=dual-write-proof,webhooks,default --sleep=0.1 --tries=1 --max-time=3600
+
+  # Separate Redis server for the queue-loss experiment, so that crashing and
+  # filling it can't touch the data in the main one
+  queue-loss-redis:
+    image: redis:8-alpine
+    profiles: [ "queue-loss" ]
+    command: redis-server ${QUEUE_LOSS_REDIS_OPTIONS:-}
+    networks:
+      - laravel-development
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 1s
+      timeout: 5s
+      retries: 10

@@ -16,7 +16,7 @@ This experiment uses the [shared test environment](../../../EXPERIMENTS.md#test-
 
 * **Queue:** Redis, using a dedicated queue named `dual-write-proof`
 * **Worker:** one `queue:work` process (`--queue=dual-write-proof,webhooks,default --sleep=0.1 --tries=1`)
-* **Isolation:** the Webhook Shield stream consumer is stopped during the run, so it can't affect the results
+* **Isolation:** the Webhook Shield stream consumer and the scheduler are stopped during the run, so they can't affect the results
 
 ---
 
@@ -49,27 +49,29 @@ The letter is the type of failure, and the number is the phase:
 
 A scenario passes only if every value matches. `PASS` means the expected behaviour was reproduced. For `A1`, `B1` and `A2`, that behaviour is a failure your app would need to handle.
 
-| ID | HTTP Status | Event Rows in PostgreSQL | Jobs Left in Queue | Worker Acknowledgement |
-| :--- | :--- | :--- | :--- | :--- |
-| **`A1`** | `500` | `1` | `0` | Not checked |
-| **`B1`** | `200` | `0` | Recorded, not checked | `missing` |
-| **`A2`** | `500` | `1` | `0` | Not checked |
-| **`B2`** | `200` | `0` | `0` | `null` |
+| ID | HTTP Status | Event Rows Before | Event Rows After | Jobs Left in Queue | Worker Acknowledgement |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`A1`** | `500` | `0` | `1` | `0` | Not checked |
+| **`B1`** | `200` | `0` | `0` | `0` | `missing` |
+| **`A2`** | `500` | `0` | `1` | `0` | Not checked |
+| **`B2`** | `200` | `0` | `0` | `0` | `null` |
+
+The event rows are counted in PostgreSQL. Each scenario uses a new event ID, and the count before confirms that nothing is stored under that ID yet.
 
 The worker acknowledgement is a value that the job writes to Redis: `missing` if it could not find the event, or `found` if it could. `null` means that no job had written a value when the script checked.
 
 ---
 
-## Results (24 December 2026)
+## Results (25 December 2026)
 
-**4 of 4 scenarios passed** in 47 seconds, including starting and restarting the services.
+**4 of 4 scenarios passed** in 45 seconds, including starting and restarting the services.
 
-| ID | HTTP Status | Event Rows in PostgreSQL | Jobs Left in Queue | Worker Acknowledgement | Result |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **`A1`** | `500` | `1` | `0` | Not checked | **PASS** |
-| **`B1`** | `200` | `0` | `0` | `missing` | **PASS** |
-| **`A2`** | `500` | `1` | `0` | Not checked | **PASS** |
-| **`B2`** | `200` | `0` | `0` | `null` | **PASS** |
+| ID | HTTP Status | Event Rows Before | Event Rows After | Jobs Left in Queue | Worker Acknowledgement | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`A1`** | `500` | `0` | `1` | `0` | Not checked | **PASS** |
+| **`B1`** | `200` | `0` | `0` | `0` | `missing` | **PASS** |
+| **`A2`** | `500` | `0` | `1` | `0` | Not checked | **PASS** |
+| **`B2`** | `200` | `0` | `0` | `0` | `null` | **PASS** |
 
 ### 1. Queue Unavailable After the Commit (`A1` and `A2`)
 
@@ -77,7 +79,7 @@ Both requests saved the event and failed to queue the job. The response was the 
 
 ```json
 {
-    "event_id": "dw_A1-no-after-commit_1798122606_23730",
+    "event_id": "dw_A1-no-after-commit_1798183489_9999",
     "database_committed": true,
     "dispatch_succeeded": false,
     "error": "php_network_getaddresses: getaddrinfo for redis failed: Name or service not known"
@@ -86,7 +88,7 @@ Both requests saved the event and failed to queue the job. The response was the 
 
 #### Key Takeaways
 * **`afterCommit()` does not prevent this failure:** `A1` and `A2` ended in the same state, with one event saved and no job in the queue. `afterCommit()` changes when the job is sent, not whether Redis is available to receive it.
-* **A retry does not always repair it:** The app returned HTTP `500`, so a webhook provider that retries would send the event again. If the app checks for duplicates, it can find the saved row, treat the retry as a repeat and never queue the job. This experiment does not include that retry.
+* **A retry does not always repair it:** The app returned HTTP `500`, so a webhook provider that retries would send the event again. If the app checks for duplicates, it can find the saved row, treat the retry as a repeat and never queue the job. The [provider retry experiment](provider-retry.md) tests this.
 
 ### 2. Transaction Rolled Back After Dispatch (`B1` and `B2`)
 
@@ -135,11 +137,11 @@ The script stops and restarts Redis, and deletes the Redis keys for the `dual-wr
 
 ### What the Script Does
 
-1. Stops the stream consumer, if it is running.
+1. Stops the stream consumer and the scheduler, if they are running.
 2. Starts the web server, PHP-FPM, PostgreSQL, Redis and the queue worker.
 3. Restarts PHP-FPM and the worker, so both run the current code. OPcache does not check for changed files in this setup.
 4. Runs `A1`, `B1`, `A2` and `B2`, and clears the test queue before each one.
-5. Restores Redis and the stream consumer, even if the run fails or is interrupted.
+5. Restores the services it stopped, even if the run fails or is interrupted.
 
 ### Evidence Files
 
@@ -150,9 +152,10 @@ Each run saves these files in `evidence/dual-write/<date>-<time>/`:
 | `results.txt` | Result and explanation for each scenario |
 | `<scenario>-http-status.txt` | HTTP status returned by the app |
 | `<scenario>-response.json` | Full response from the app |
-| `<scenario>-observations.txt` | Database rows, queue depth and, for `B1` and `B2`, the worker acknowledgement |
+| `<scenario>-seconds.txt` | Seconds until the reply |
+| `<scenario>-observations.txt` | Database rows before and after, queue depth and, for `B1` and `B2`, the worker acknowledgement |
 
-The results above come from [`evidence/dual-write/20261224-152952/`](../../../evidence/dual-write/20261224-152952/). The script ended with:
+The results above come from [`evidence/dual-write/20261225-082426/`](../../../evidence/dual-write/20261225-082426/). The script ended with:
 
 ```text
 PASS: 4
@@ -167,6 +170,7 @@ Conclusion: afterCommit() addresses B, but does not address A.
 | File | Purpose |
 | :--- | :--- |
 | `experiments/dual-write/run.sh` | Runs the scenarios and checks the results |
+| `experiments/lib/common.sh` | Helpers shared by all the experiments |
 | `app/Http/Controllers/DualWriteProofController.php` | Endpoints that create each failure |
 | `app/Jobs/InspectDualWriteEvent.php` | Job that reports whether the worker can see the event |
 | `compose.experiments.yaml` | Points the worker at the `dual-write-proof` queue |

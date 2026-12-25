@@ -1,0 +1,36 @@
+Experiment: P1-plain-queue-up
+Result: PASS
+Details: Webhook processed once, and the repeat ignored (FIRST=202 AGAIN=200 SAVED_BEFORE=0 SAVED_AFTER=1 QUEUED_AFTER=0 HANDLED_BEFORE=0 HANDLED_AFTER=1)
+----------------------------------------
+Experiment: P2-plain-queue-down
+Result: PASS
+Details: The retry was ignored as a repeat, so the webhook was never processed (FIRST=500 AGAIN=200 SAVED_BEFORE=0 SAVED_AFTER=1 QUEUED_BEFORE=0 QUEUED_AFTER=0 HANDLED_BEFORE=0 HANDLED_AFTER=0)
+----------------------------------------
+Experiment: W1-shield-redis-down
+Result: PASS
+Details: The retry was accepted and the webhook was processed (FIRST=503 AGAIN=202 STORED_BEFORE=0 STORED_AFTER=1 QUEUED_AFTER=0 HANDLED_BEFORE=0 HANDLED_AFTER=1)
+----------------------------------------
+Experiment: F1-redis-handler-fails
+Result: PASS
+Details: The failed webhook was kept but not retried, and a manual replay processed it (FIRST=202 AGAIN=200 STATUS=failed ATTEMPTS=1 HANDLED_BEFORE=0 HANDLED_BEFORE_REPLAY=0 HANDLED_AFTER_REPLAY=1 FINAL_STATUS=delivered REDIS=running)
+----------------------------------------
+Experiment: C1-redis-worker-crash
+Result: PASS
+Details: The webhook was still queued after the crash, and was processed without a retry from the provider (HTTP=202 STATUS_AT_CRASH=processing HANDLED_BEFORE=0 HANDLED_AT_CRASH=0 HANDLED_AFTER=1 FINAL_STATUS=delivered ATTEMPTS=2 REDIS=running)
+----------------------------------------
+Experiment: W2-shield-database-down
+Result: PASS
+Details: The retry was accepted and the webhook was processed (FIRST=503 AGAIN=202 STORED_BEFORE=0 STORED_AFTER=1 QUEUED_AFTER=0 HANDLED_BEFORE=0 HANDLED_AFTER=1 REDIS=stopped)
+----------------------------------------
+Experiment: W3-shield-queue-down
+Result: PASS
+Details: The stored webhook was queued by the relay and processed, although its repeat was ignored (FIRST=202 AGAIN=200 STORED_BEFORE=0 STORED_AFTER=1 QUEUED_BEFORE_RELAY=0 HANDLED_BEFORE=0 HANDLED_BEFORE_RELAY=0 HANDLED_AFTER_RELAY=1 REDIS=stopped)
+----------------------------------------
+Experiment: F2-database-handler-fails
+Result: PASS
+Details: The failed webhook was kept but not retried, and a manual replay processed it (FIRST=202 AGAIN=200 STATUS=failed ATTEMPTS=1 HANDLED_BEFORE=0 HANDLED_BEFORE_REPLAY=0 HANDLED_AFTER_REPLAY=1 FINAL_STATUS=delivered REDIS=stopped)
+----------------------------------------
+Experiment: C2-database-worker-crash
+Result: PASS
+Details: The webhook was still queued after the crash, and was processed without a retry from the provider (HTTP=202 STATUS_AT_CRASH=processing HANDLED_BEFORE=0 HANDLED_AT_CRASH=0 HANDLED_AFTER=1 FINAL_STATUS=delivered ATTEMPTS=2 REDIS=stopped)
+----------------------------------------

@@ -22,7 +22,7 @@ return [
             'event_type_payload_field' => 'type',
             'rate_limit' => '100000/minute',
             'max_attempts' => 5,
-            'handler' => BenchmarkWebhookHandler::class,
+            'handler' => env('WEBHOOK_SHIELD_STRIPE_HANDLER', BenchmarkWebhookHandler::class),
         ],
         'github' => [
             'enabled' => true,

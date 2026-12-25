@@ -23,7 +23,7 @@ cd webhook-shield-benchmark
 
 ### 2. Initialize the Environment
 
-Run `make setup` to install Composer dependencies (`PHP:^8.3`, `Laravel:^13.17`, and `justiceroyale1/laravel-webhook-shield:^0.1.0` from GitHub), copy `.env.example` to `.env`, generate an application key, and run database migrations:
+Run `make setup` to install Composer dependencies (`Laravel:^13.17` and `justiceroyale1/laravel-webhook-shield:^0.1.0` from Packagist, which needs PHP 8.4 or later; the containers run PHP 8.5), copy `.env.example` to `.env`, generate an application key, and run database migrations:
 
 ```bash
 make setup
@@ -67,7 +67,7 @@ make bench-run TIER=4vcpu-8gb K6_CPUSET=4-7
 | :--- | :--- | :--- | :--- |
 | `SOURCE` | `stripe` | `stripe`, `github`, `shopify` | Webhook provider payload & signature format. |
 | `SCENARIO` | `spike` | `spike`, `duplicate_storm`, `mixed_traffic` | k6 load profile defined in `benchmarks/webhook-stress.js`. |
-| `TOPOLOGY` | `worker` | `worker`, `scheduler`, `db-only` | Queue and buffer deployment architecture. |
+| `TOPOLOGY` | `worker` | `worker`, `scheduler`, `hybrid`, `db-only` | Queue and buffer deployment architecture. |
 | `TIER` | `2vcpu-4gb` | Directory under `docker/benchmark/` | Resource constraint profile applied to containers. |
 | `CPUSET` | `0,1` *(auto from `TIER`)* | e.g., `0`, `0,1`, `0-3` | Host CPU cores pinned to the server containers (`1vcpu-2gb` -> `0`, `2vcpu-4gb` -> `0,1`, `4vcpu-8gb` -> `0-3`). |
 | `K6_CPUSET` | *(remaining host cores)* | e.g., `2-7`, `4-7` | Host CPU cores pinned to `k6` via `taskset` so load generation never competes with server containers. |
@@ -99,7 +99,7 @@ Switch between four deployment architectures dynamically using the `TOPOLOGY` va
 | **`worker`** *(default)* | `redis` | `daemon` | `redis` | `worker` (6× `queue:work`), `stream-consumer` (`webhook-shield:consume`), `scheduler` (`schedule:work`) | `800s` |
 | **`scheduler`** | `redis` | `queue` | `redis` | `worker` (6× `queue:work`), `scheduler` (`schedule:work`) | `360s` |
 | **`hybrid`** | `database` | `queue` | `redis` | `worker` (6× `queue:work`), `scheduler` (`schedule:work`) | `360s` |
-| **`db-only`** | `database` | `queue` | `database` | `worker` (6× `queue:work`), `scheduler` (`schedule:work`) | `360s` |
+| **`db-only`** | `database` | `queue` | `database` | `worker` (6× `queue:work`), `scheduler` (`schedule:work`) | `480s` |
 
 ### How Each Topology Works
 
@@ -129,46 +129,52 @@ Rather than artificially throttling individual services with rigid per-container
 
 ## Reproducible Failure Experiments
 
-Run the dedicated experiments to verify database and queue failure behaviour under controlled conditions.
+The benchmarks measure speed. The experiments check what happens to webhooks when part of the system fails. Each one sends real requests to the running app, causes a specific condition such as a Redis crash, then checks what is left in PostgreSQL, Redis and the queue.
+
+They support a four-part article series on reliable webhooks in Laravel. These are the experiments for Part 1:
+
+| Experiment | What It Tests | Code Tested |
+| :--- | :--- | :--- |
+| [`dual-write`](docs/article-proofs/part-1/dual-write-failure.md) | Whether a webhook can be saved while its job is lost, with and without `afterCommit()` | Plain Laravel |
+| [`durable-ack`](docs/article-proofs/part-1/durable-acknowledgement.md) | Whether a webhook is accepted only after it is stored, in Redis or PostgreSQL | Webhook Shield |
+| [`async-processing`](docs/article-proofs/part-1/asynchronous-processing.md) | Whether the reply is sent before the work is done | Both |
+| [`provider-retry`](docs/article-proofs/part-1/provider-retry.md) | Whether a webhook is still processed after its job is lost, its handler fails or the worker crashes | Both |
+| [`queue-loss`](docs/article-proofs/part-1/queue-loss.md) | Whether waiting jobs and stored webhooks survive a crash, a restart, a full cache or a cleared cache | Both |
 
 ### Setup
 
-Apply the database migrations and start the required services:
+Start the services and apply the database migrations:
 
 ```bash
 make bench
 make artisan cmd="migrate --force"
 ```
 
-The experiment configuration extends the existing development and benchmark Compose files:
+The experiments use `compose.dev.yaml` and `compose.benchmark.yaml`, with changes from `compose.experiments.yaml`:
 
-- `compose.dev.yaml`
-- `compose.benchmark.yaml`
-- `compose.experiments.yaml`
-
-The experiment-specific override configures a dedicated queue worker for the test suite.
+* The queue worker runs a single process that also reads the `dual-write` test queue.
+* Stripe webhooks go to a handler that records each time it finishes.
+* Every experiment that tests Webhook Shield also runs it without Redis, with the webhooks, the queue and the cache in PostgreSQL.
+* `queue-loss` gets its own Redis server, so it can be crashed and filled safely.
 
 ### Run
 
-Execute all experiments:
-
 ```bash
+# Run every experiment
 make experiments
+
+# Run one experiment
+make experiments EXPERIMENT=durable-ack
+
+# Run several
+make experiments EXPERIMENT="durable-ack queue-loss"
 ```
 
-Inspect the merged Compose configuration:
+Each run saves its results in `evidence/<experiment>/<date>-<time>/`. The command exits with a non-zero status if any check fails.
 
-```bash
-docker compose \
-    -f compose.dev.yaml \
-    -f compose.benchmark.yaml \
-    -f compose.experiments.yaml \
-    config
-```
+> **Warning:** The experiments stop and restart services, and change the queue worker's settings. Run them only against this benchmark setup, not during a benchmark. Run `make bench` before your next benchmark to put the settings back.
 
-Results and diagnostic evidence are saved under `evidence/dual-write/`. The command exits with a non-zero status if any experiment fails.
-
-See [EXPERIMENTS.md](EXPERIMENTS.md) for the experiment scenarios, expected outcomes, implementation details, and full execution procedure.
+See [EXPERIMENTS.md](EXPERIMENTS.md) for the test environment, the latest results and how to add an experiment.
 
 ---
 
@@ -183,7 +189,7 @@ See [EXPERIMENTS.md](EXPERIMENTS.md) for the experiment scenarios, expected outc
   make bench TOPOLOGY=worker
   make bench-reset TOPOLOGY=worker
   ```
-* **Update the package from GitHub inside the benchmark container:**
+* **Update the package from Packagist inside the benchmark container:**
   ```bash
   make composer cmd="update justiceroyale1/laravel-webhook-shield"
   ```

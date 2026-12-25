@@ -1,0 +1,44 @@
+Experiment: C1-crash-snapshots
+Result: PASS
+Details: Crash with Redis's default snapshots lost every job (JOBS_BEFORE=100 JOBS_AFTER=0)
+----------------------------------------
+Experiment: C2-stop-snapshots
+Result: PASS
+Details: Normal stop with Redis's default snapshots kept every job (JOBS_BEFORE=100 JOBS_AFTER=100)
+----------------------------------------
+Experiment: C3-stop-no-saving
+Result: PASS
+Details: Normal stop with saving turned off lost every job (JOBS_BEFORE=100 JOBS_AFTER=0)
+----------------------------------------
+Experiment: C4-crash-append-only
+Result: PASS
+Details: Crash with the append-only file kept every job (JOBS_BEFORE=100 JOBS_AFTER=100)
+----------------------------------------
+Experiment: E1-full-cache-eviction
+Result: PASS
+Details: Redis removed the waiting jobs to make room for the cache (JOBS_BEFORE=100 JOBS_AFTER=0 CACHE_WRITES_REFUSED=no)
+----------------------------------------
+Experiment: E2-full-cache-no-eviction
+Result: PASS
+Details: Redis kept the jobs and refused new cache entries (JOBS_BEFORE=100 JOBS_AFTER=100 CACHE_WRITES_REFUSED=yes)
+----------------------------------------
+Experiment: K1-clear-separate-database
+Result: PASS
+Details: Clearing a cache in its own Redis database kept every job (JOBS_BEFORE=100 JOBS_AFTER=100)
+----------------------------------------
+Experiment: K2-clear-shared-database
+Result: PASS
+Details: Clearing a cache that shares the queue's Redis database lost every job (JOBS_BEFORE=100 JOBS_AFTER=0)
+----------------------------------------
+Experiment: W1-shield-crash-snapshots
+Result: PASS
+Details: Crash with default snapshots lost webhooks that were already accepted (HTTP=202x50 STORED_BEFORE=50 STORED_AFTER=0)
+----------------------------------------
+Experiment: W2-shield-crash-append-only
+Result: PASS
+Details: Crash with the append-only file kept every accepted webhook (HTTP=202x50 STORED_BEFORE=50 STORED_AFTER=50)
+----------------------------------------
+Experiment: W3-shield-database-crash
+Result: PASS
+Details: Crash of PostgreSQL kept every accepted webhook and its job (HTTP=202x50 STORED_BEFORE=50 STORED_AFTER=50 JOBS_BEFORE=50 JOBS_AFTER=50 HANDLED=50 REDIS=stopped)
+----------------------------------------

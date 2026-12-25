@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\AsyncProcessingProofController;
 use App\Http\Controllers\BaselineWebhookController;
 use App\Http\Controllers\DualWriteProofController;
+use App\Http\Controllers\ProviderRetryProofController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +23,17 @@ Route::prefix('experiments/dual-write')
             DualWriteProofController::class,
             'rollback',
         ]);
+    });
+
+Route::prefix('experiments')
+    ->withoutMiddleware([PreventRequestForgery::class])
+    ->group(function () {
+        Route::post('/async-processing/inline', [
+            AsyncProcessingProofController::class,
+            'inline',
+        ]);
+
+        Route::post('/provider-retry', ProviderRetryProofController::class);
     });
 
 // Baseline Test
