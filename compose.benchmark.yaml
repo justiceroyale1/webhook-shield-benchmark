@@ -4,9 +4,18 @@ services:
   web:
     cpuset: "${BENCHMARK_CPUSET:-0,1}"
     cpu_shares: 1024
-    # By default, one nginx process holds at most 1024 connections, and Docker may
-    # allow it only 1024 open files. Past either limit, nginx answers 500 itself
-    # and the webhook never reaches the app being tested.
+    # Raises two nginx limits, so that the load test measures the app and not nginx.
+    #
+    # Each waiting webhook takes two connections in nginx: one from k6 and one to
+    # PHP-FPM. The load test can have 2,500 webhooks waiting, so nginx needs up to
+    # 5,000 connections. By default, each nginx process stops at 1,024, and Docker
+    # may also limit it to 1,024 open files, which matters because every connection
+    # counts as an open file. Past either limit, nginx answers 500 by itself, and
+    # those webhooks look like failures of an app that never received them.
+    #
+    # - worker_connections 8192 lets even a single process hold all 5,000.
+    # - worker_rlimit_nofile 16384 allows two open files per connection, because
+    #   nginx may also need a temporary file for a request or a reply.
     command:
       - sh
       - -c
