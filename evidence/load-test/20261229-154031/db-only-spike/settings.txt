@@ -1,0 +1,14 @@
+topology=db-only source=stripe scenario=spike
+server_cores=0,1 k6_cores=2-15
+webhook_shield=v0.3.0
+laravel=13.43.0 php=8.5.13
+cache.default='database'
+queue.default='database'
+webhook-shield.queue.connection='database'
+webhook-shield.strict_json_validation=true
+webhook-shield.buffer.driver='database'
+webhook-shield.buffer.consumer='queue'
+webhook-shield.buffer.schedule_fallback=true
+webhook-shield.buffer.drain_batch_size=100
+webhook-shield.buffer.drain_max_batches=10
+redis=stopped

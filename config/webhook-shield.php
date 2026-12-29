@@ -104,7 +104,7 @@ return [
     | with a 400 Malformed response, even if the signature is valid.
     |
     */
-    'strict_json_validation' => (bool) env('WEBHOOK_SHIELD_STRICT_JSON', false),
+    'strict_json_validation' => (bool) env('WEBHOOK_SHIELD_STRICT_JSON', true),
 
     /*
     |--------------------------------------------------------------------------
@@ -213,7 +213,7 @@ return [
         'consumer_group' => env('WEBHOOK_SHIELD_BUFFER_CONSUMER_GROUP', 'webhook-shield-consumers'),
         'idempotency_ttl' => (int) env('WEBHOOK_SHIELD_IDEMPOTENCY_TTL', 86400),
         'max_stream_length' => (int) env('WEBHOOK_SHIELD_MAX_STREAM_LENGTH', 100000),
-        'drain_batch_size' => (int) env('WEBHOOK_SHIELD_DRAIN_BATCH_SIZE', 500),
-        'drain_max_batches' => (int) env('WEBHOOK_SHIELD_DRAIN_MAX_BATCHES', 20),
+        'drain_batch_size' => (int) env('WEBHOOK_SHIELD_DRAIN_BATCH_SIZE', 100),
+        'drain_max_batches' => (int) env('WEBHOOK_SHIELD_DRAIN_MAX_BATCHES', 10),
     ],
 ];

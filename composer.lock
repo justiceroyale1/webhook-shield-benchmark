@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3498853f88425049f83ce855a2a2a647",
+    "content-hash": "360f11421d67717c4ad80e4d99bfed51",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1289,16 +1289,16 @@
         },
         {
             "name": "justiceroyale1/laravel-webhook-shield",
-            "version": "v0.1.0",
+            "version": "v0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/justiceroyale1/laravel-webhook-shield.git",
-                "reference": "be5ed5c6c611a99c724a2ffe1796de36cf29d349"
+                "reference": "3f964b5e68bbd5ff1777d3e5fd1c543dfd91a1df"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/justiceroyale1/laravel-webhook-shield/zipball/be5ed5c6c611a99c724a2ffe1796de36cf29d349",
-                "reference": "be5ed5c6c611a99c724a2ffe1796de36cf29d349",
+                "url": "https://api.github.com/repos/justiceroyale1/laravel-webhook-shield/zipball/3f964b5e68bbd5ff1777d3e5fd1c543dfd91a1df",
+                "reference": "3f964b5e68bbd5ff1777d3e5fd1c543dfd91a1df",
                 "shasum": ""
             },
             "require": {
@@ -1333,10 +1333,10 @@
             "license": [
                 "MIT"
             ],
-            "description": "Self-hosted webhook ingestion, buffering, retries and delivery monitoring for Laravel.",
+            "description": "Self-hosted webhook ingestion, buffering, replay and delivery monitoring for Laravel.",
             "support": {
                 "issues": "https://github.com/justiceroyale1/laravel-webhook-shield/issues",
-                "source": "https://github.com/justiceroyale1/laravel-webhook-shield/tree/v0.1.0"
+                "source": "https://github.com/justiceroyale1/laravel-webhook-shield/tree/v0.3.0"
             },
             "funding": [
                 {
@@ -1344,7 +1344,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-14T01:16:59+00:00"
+            "time": "2026-12-28T19:32:03+00:00"
         },
         {
             "name": "laravel/chisel",
@@ -11718,5 +11718,5 @@
         "php": "^8.4"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.6.0"
 }

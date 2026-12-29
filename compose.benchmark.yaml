@@ -4,6 +4,15 @@ services:
   web:
     cpuset: "${BENCHMARK_CPUSET:-0,1}"
     cpu_shares: 1024
+    # By default, one nginx process holds at most 1024 connections, and Docker may
+    # allow it only 1024 open files. Past either limit, nginx answers 500 itself
+    # and the webhook never reaches the app being tested.
+    command:
+      - sh
+      - -c
+      - |
+        sed -i 's/worker_connections .*/worker_connections 8192;/' /etc/nginx/nginx.conf
+        exec nginx -g 'daemon off; worker_rlimit_nofile 16384;'
     deploy:
       resources:
         limits:
@@ -16,6 +25,7 @@ services:
       XDEBUG_MODE: "off"
       QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
       WEBHOOK_SHIELD_QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
+      CACHE_STORE: ${BENCHMARK_CACHE_STORE:-redis}
       WEBHOOK_SHIELD_BUFFER_DRIVER: ${WEBHOOK_SHIELD_BUFFER_DRIVER:-redis}
       WEBHOOK_SHIELD_BUFFER_CONSUMER: ${WEBHOOK_SHIELD_BUFFER_CONSUMER:-daemon}
     volumes:
@@ -42,6 +52,7 @@ services:
       XDEBUG_MODE: "off"
       QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
       WEBHOOK_SHIELD_QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
+      CACHE_STORE: ${BENCHMARK_CACHE_STORE:-redis}
       WEBHOOK_SHIELD_BUFFER_DRIVER: ${WEBHOOK_SHIELD_BUFFER_DRIVER:-redis}
       WEBHOOK_SHIELD_BUFFER_CONSUMER: ${WEBHOOK_SHIELD_BUFFER_CONSUMER:-daemon}
       WORKER_PROCESSES: ${WORKER_PROCESSES:-6}
@@ -88,6 +99,7 @@ services:
       XDEBUG_MODE: "off"
       QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
       WEBHOOK_SHIELD_QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
+      CACHE_STORE: ${BENCHMARK_CACHE_STORE:-redis}
       WEBHOOK_SHIELD_BUFFER_DRIVER: ${WEBHOOK_SHIELD_BUFFER_DRIVER:-redis}
       WEBHOOK_SHIELD_BUFFER_CONSUMER: ${WEBHOOK_SHIELD_BUFFER_CONSUMER:-daemon}
     restart: unless-stopped
@@ -110,7 +122,7 @@ services:
   # Laravel scheduler for 1-minute stream safety-net & DB outbox relay
   scheduler:
     cpuset: "${BENCHMARK_CPUSET:-0,1}"
-    cpu_shares: 256
+    cpu_shares: ${SCHEDULER_CPU_SHARES:-256}
     build:
       context: .
       dockerfile: ./docker/common/Dockerfile
@@ -123,6 +135,7 @@ services:
       XDEBUG_MODE: "off"
       QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
       WEBHOOK_SHIELD_QUEUE_CONNECTION: ${BENCHMARK_QUEUE_CONNECTION:-redis}
+      CACHE_STORE: ${BENCHMARK_CACHE_STORE:-redis}
       WEBHOOK_SHIELD_BUFFER_DRIVER: ${WEBHOOK_SHIELD_BUFFER_DRIVER:-redis}
       WEBHOOK_SHIELD_BUFFER_CONSUMER: ${WEBHOOK_SHIELD_BUFFER_CONSUMER:-daemon}
     restart: unless-stopped
@@ -168,7 +181,7 @@ services:
   redis:
     cpuset: "${BENCHMARK_CPUSET:-0,1}"
     cpu_shares: 512
-    command: redis-server --maxmemory ${REDIS_MAX_MEMORY:-384mb} --maxmemory-policy noeviction
+    command: redis-server --appendonly ${BENCHMARK_REDIS_APPENDONLY:-no} --maxmemory ${REDIS_MAX_MEMORY:-384mb} --maxmemory-policy noeviction
     deploy:
       resources:
         limits:

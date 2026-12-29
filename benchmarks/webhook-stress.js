@@ -22,6 +22,7 @@ const duplicateEvents = new Counter('webhook_duplicate_200');
 const temporaryFailures = new Counter('webhook_temp_failure_503');
 const rejectedOrDropped = new Counter('webhook_dropped_other');
 const timeoutErrors = new Counter('webhook_timeout_errors');
+const slowReplies = new Counter('webhook_over_5s'); // Shopify stops waiting after 5 seconds
 
 const SCENARIOS = {
     // Variant A: Massive burst (~4,824 requests) pushing full queuing & backpressure onto the server
@@ -151,6 +152,10 @@ export default function () {
 
     const res = http.post(url, payload, { headers, timeout: '30s' });
 
+    if (res.timings.duration > 5000) {
+        slowReplies.add(1);
+    }
+
     if (MODE === 'baseline' && res.status === 200) {
         baselineAccepted.add(1);
     } else if (MODE === 'shield' && res.status === 202) {
@@ -182,4 +187,33 @@ export function hitNormalAppRoute() {
         'app responsive (200)': (r) => r.status === 200,
         'user latency < 300ms': (r) => r.timings.duration < 300,
     });
+}
+
+// Prints one name=value line per figure, and saves the same lines if SUMMARY_FILE is set
+export function handleSummary(data) {
+    const count = (name) => data.metrics[name]?.values.count ?? 0;
+    const duration = data.metrics.http_req_duration?.values ?? {};
+    const checks = (data.root_group.checks || []).map((c) => `check "${c.name}"=${c.passes} of ${c.passes + c.fails}`);
+
+    const lines = [
+        `sent=${count('http_reqs')}`,
+        `not_sent_by_k6=${count('dropped_iterations')}`,
+        `accepted=${count('webhook_accepted_202') + count('baseline_accepted_200')}`,
+        `duplicates=${count('webhook_duplicate_200')}`,
+        `timed_out=${count('webhook_timeout_errors')}`,
+        `status_503=${count('webhook_temp_failure_503')}`,
+        `other_errors=${count('webhook_dropped_other')}`,
+        `over_5s=${count('webhook_over_5s')}`,
+        `p50_ms=${Math.round(duration.med ?? 0)}`,
+        `p90_ms=${Math.round(duration['p(90)'] ?? 0)}`,
+        `p95_ms=${Math.round(duration['p(95)'] ?? 0)}`,
+        ...checks,
+    ].join('\n');
+
+    const output = { stdout: `\n${lines}\n` };
+    if (__ENV.SUMMARY_FILE) {
+        output[__ENV.SUMMARY_FILE] = `${lines}\n`;
+    }
+
+    return output;
 }

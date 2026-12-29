@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Redis;
 
 class BenchmarkWorkService
 {
@@ -19,8 +18,5 @@ class BenchmarkWorkService
 
         // 2. Simulate 150ms of downstream API/business latency
         usleep(150_000);
-
-        // 3. Increment atomic counter to prove zero dropped events
-        Redis::incr("bench:processed:{$mode}");
     }
 }

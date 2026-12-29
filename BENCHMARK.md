@@ -1,5 +1,7 @@
 # Performance & Resilience Benchmarks
 
+> **Note:** Benchmark results 1 to 3 below were measured with Webhook Shield v0.1.0 on 8 December 2026. The scripts now use v0.3 and different settings, so new runs aren't directly comparable. See the [storage comparison with v0.3.0](#storage-comparison-with-v030-part-2) and [what changed](#changes-since-these-results).
+
 Webhook Shield is benchmarked against a standard synchronous Laravel webhook controller (`baseline`) using **k6** inside resource-constrained Docker containers. These tests measure HTTP ingestion latency (`202 Accepted`), concurrency deduplication, backlog drain speed, and noisy-neighbor isolation under realistic traffic spikes.
 
 ---
@@ -130,4 +132,42 @@ make bench-run SOURCE=stripe SCENARIO=spike TOPOLOGY=hybrid
 make bench-run SOURCE=stripe SCENARIO=spike TOPOLOGY=db-only
 make bench-run SOURCE=stripe SCENARIO=duplicate_storm TOPOLOGY=worker
 make bench-run SOURCE=shopify SCENARIO=mixed_traffic TOPOLOGY=worker
+```
+
+---
+
+## Storage Comparison With v0.3.0 (Part 2)
+
+Measured on 29 December 2026 with Webhook Shield v0.3.0: `SCENARIO=spike`, `TIER=2vcpu-4gb`, one run per topology, without the baseline. The settings are the "Scripts now" column in [Changes Since These Results](#changes-since-these-results). Evidence: [`evidence/load-test/20261229-154031`](evidence/load-test/20261229-154031).
+
+| Topology | Sent | Accepted | Timed out (30 s) | Fast (`< 250 ms`) | Slower than 5 s | HTTP p50 | HTTP p95 | Stored and processed | Finished after the test |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **`scheduler`** | `4,823` | `4,823` | `0` | `1,512` *(31%)* | `0` | `722 ms` | `2.83 s` | `4,823` | `96 s` |
+| **`worker`** | `4,823` | `4,823` | `0` | `1,613` *(33%)* | `0` | `766 ms` | `3.15 s` | `4,823` | `98 s` |
+| **`hybrid`** | `4,610` | `4,610` | `0` | `237` *(5%)* | `3,387` *(73%)* | `12.94 s` | `28.99 s` | `4,610` | `68 s` |
+| **`db-only`** | `4,485` | `3,704` | `781` | `218` *(5%)* | `3,394` *(76%)* | `15.99 s` | `30.00 s` | `4,485` | `85 s` |
+
+* **Every webhook sent was stored and processed exactly once**, including the 781 that timed out in `db-only`.
+* **`hybrid` and `db-only` received fewer webhooks.** Replies were so slow that k6 reached its limit of 2,500 waiting requests and couldn't send 213 and 339 of the planned webhooks. With the full load, their figures would probably be worse.
+* **`scheduler` and `worker` are too close to separate** in one run each.
+
+---
+
+## Changes Since These Results
+
+| Setting | Results above | Scripts now |
+| :--- | :--- | :--- |
+| Webhook Shield | v0.1.0 | v0.3 |
+| Redis append-only file | Off | On, saved to disk every second |
+| `drain_batch_size` / `drain_max_batches` | `500` / `20` | `100` / `10` (the package's defaults) |
+| `strict_json_validation` | `false` | `true` (the package's default) |
+| `worker` topology | Separate `stream-consumer` container | Laravel's scheduler runs the consumer |
+| `db-only` topology | Cache in Redis | Cache in PostgreSQL, Redis stopped |
+| Simulated work | One database insert, 150 ms delay and one Redis counter | One database insert and 150 ms delay |
+| Nginx limits per process | 1,024 connections | 8,192 connections and 16,384 open files, so that Nginx itself doesn't refuse webhooks |
+
+Each run saves its settings and figures in `evidence/load-test/<date>-<time>/`. To compare every way of storing webhooks, without the baseline:
+
+```bash
+bash benchmarks/compare-storage.sh
 ```
