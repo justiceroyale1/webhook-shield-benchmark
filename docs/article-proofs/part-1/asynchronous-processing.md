@@ -105,9 +105,9 @@ The webhook stays in the Redis Stream after it has been processed. The consumer 
 
 ---
 
-## Results (25 December 2026)
+## Results (29 December 2026)
 
-**8 of 8 checks passed** in 65 seconds, including restarting the services.
+**8 of 8 checks passed** in 49 seconds, including restarting the services.
 
 **Redis storage, step by step**
 
@@ -128,17 +128,19 @@ The webhook stays in the Redis Stream after it has been processed. The consumer 
 
 | Check | HTTP Status | Seconds Until the Reply | Handled When the Reply Arrived | Handled Later | Result |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`S2`**, work done before the reply | `200` | `5.080` | `1` | `0` | **PASS** |
-| **`S3`**, Webhook Shield with Redis storage | `202` | `0.029` | `0` | `1` | **PASS** |
-| **`S5`**, Webhook Shield with database storage | `202` | `0.040` | `0` | `1` | **PASS** |
+| **`S2`**, work done before the reply | `200` | `5.084` | `1` | `0` | **PASS** |
+| **`S3`**, Webhook Shield with Redis storage | `202` | `0.022` | `0` | `1` | **PASS** |
+| **`S5`**, Webhook Shield with database storage | `202` | `0.038` | `0` | `1` | **PASS** |
 
 ### Key Takeaways
 
 * **The reply does not mean that the work is done:** When Webhook Shield replied, the webhook was stored but had not been handled (`S1`, `S4`). It was handled only after the worker started.
-* **Slow work does not delay the reply:** With a handler that takes five seconds, Webhook Shield replied in under `0.05` seconds with either storage option (`S3`, `S5`). The endpoint that did the work first took `5.080` seconds (`S2`).
+* **Slow work does not delay the reply:** With a handler that takes five seconds, Webhook Shield replied in under `0.05` seconds with either storage option (`S3`, `S5`). The endpoint that did the work first took `5.084` seconds (`S2`).
 * **Both storage options behave the same way for the provider:** With database storage, Redis was stopped and no stream consumer was needed.
 
-These figures come from [`evidence/async-processing/20261225-092757/`](../../../evidence/async-processing/20261225-092757/).
+These figures come from [`evidence/async-processing/20261229-173331/`](../../../evidence/async-processing/20261229-173331/). They are for Webhook Shield v0.3.0.
+
+An earlier run with Webhook Shield v0.1.0, on 25 December 2026, had the same outcomes. Its evidence is in [`evidence/async-processing/20261225-092757/`](../../../evidence/async-processing/20261225-092757/), and the Part 1 article quotes its reply time of `0.029` seconds.
 
 ---
 

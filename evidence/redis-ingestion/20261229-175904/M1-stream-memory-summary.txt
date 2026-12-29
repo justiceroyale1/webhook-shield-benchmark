@@ -1,0 +1,1 @@
+Redis used 1 MB when empty and 363 MB with 100000 webhooks. After 1,000 more, the stream held 100000.

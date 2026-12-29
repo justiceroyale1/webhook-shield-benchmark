@@ -70,9 +70,9 @@ A scenario passes only if every value matches. Each run uses new event IDs, and 
 
 ---
 
-## Results (25 December 2026)
+## Results (29 December 2026)
 
-**10 of 10 checks passed** in 51 seconds, including restarting the services.
+**10 of 10 checks passed** in 55 seconds, including restarting the services.
 
 | ID | HTTP Status | Stored Before | Stored After | Times Handled | Result |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -94,7 +94,9 @@ A scenario passes only if every value matches. Each run uses new event IDs, and 
 * **Webhook Shield can run without Redis:** With the webhooks, the queue and the cache in PostgreSQL, a webhook was stored, queued and handled while Redis was stopped (`D5`).
 * **In the hybrid setup, losing the queue did not lose the webhook:** It was stored and accepted with Redis stopped. The relay queued it once Redis was back, and it was handled (`H1`).
 
-These figures come from [`evidence/durable-ack/20261225-083113/`](../../../evidence/durable-ack/20261225-083113/).
+These figures come from [`evidence/durable-ack/20261229-175804/`](../../../evidence/durable-ack/20261229-175804/). They are for Webhook Shield v0.3.0.
+
+An earlier run with Webhook Shield v0.1.0, on 25 December 2026, had the same outcomes. Its evidence is in [`evidence/durable-ack/20261225-083113/`](../../../evidence/durable-ack/20261225-083113/).
 
 ---
 
@@ -103,7 +105,7 @@ These figures come from [`evidence/durable-ack/20261225-083113/`](../../../evide
 * `R1` to `R4` and `D1` to `D4` check storage only. They do not check how many times the handler ran.
 * Redis and PostgreSQL are stopped cleanly before the request. The experiment does not cover storage failing halfway through a request.
 * The script sends the retry itself. Whether a real provider retries, how often and for how long depends on the provider.
-* `H1` runs the relay once, by hand. It does not test what happens when the relay runs again while a job is still waiting.
+* `H1` runs the relay once, by hand. What happens when the relay runs again while a job is still waiting is covered in [Outbox Recovery](../part-2/outbox-recovery.md).
 
 ---
 

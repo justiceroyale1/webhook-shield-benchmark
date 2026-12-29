@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AsyncProcessingProofController;
 use App\Http\Controllers\BaselineWebhookController;
+use App\Http\Controllers\ConcurrentDuplicatesProofController;
 use App\Http\Controllers\DualWriteProofController;
 use App\Http\Controllers\ProviderRetryProofController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -34,6 +35,16 @@ Route::prefix('experiments')
         ]);
 
         Route::post('/provider-retry', ProviderRetryProofController::class);
+
+        Route::post('/concurrent-duplicates/check-then-save', [
+            ConcurrentDuplicatesProofController::class,
+            'checkThenSave',
+        ]);
+
+        Route::post('/concurrent-duplicates/unique-index', [
+            ConcurrentDuplicatesProofController::class,
+            'uniqueIndex',
+        ]);
     });
 
 // Baseline Test

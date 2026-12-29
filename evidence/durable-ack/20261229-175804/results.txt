@@ -1,0 +1,40 @@
+Experiment: R1-storage-up
+Result: PASS
+Details: Webhook stored, then accepted (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1)
+----------------------------------------
+Experiment: R2-storage-down
+Result: PASS
+Details: Webhook could not be stored, so it was refused (HTTP=503 STORED_BEFORE=0 STORED_AFTER=0)
+----------------------------------------
+Experiment: R3-sent-again
+Result: PASS
+Details: Refused webhook was accepted when sent again (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1)
+----------------------------------------
+Experiment: R4-copies
+Result: PASS
+Details: One copy accepted, the rest recognised as repeats (HTTP=200x19,202x1 STORED_BEFORE=0 STORED_AFTER=1)
+----------------------------------------
+Experiment: D1-storage-up
+Result: PASS
+Details: Webhook stored, then accepted (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1)
+----------------------------------------
+Experiment: D2-storage-down
+Result: PASS
+Details: Webhook could not be stored, so it was refused (HTTP=503 STORED_BEFORE=0 STORED_AFTER=0)
+----------------------------------------
+Experiment: D3-sent-again
+Result: PASS
+Details: Refused webhook was accepted when sent again (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1)
+----------------------------------------
+Experiment: D4-copies
+Result: PASS
+Details: One copy accepted, the rest recognised as repeats (HTTP=200x19,202x1 STORED_BEFORE=0 STORED_AFTER=1)
+----------------------------------------
+Experiment: D5-no-redis
+Result: PASS
+Details: Webhook stored, queued and handled without Redis (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1 HANDLED_BEFORE=0 HANDLED_AFTER=1 REDIS=stopped)
+----------------------------------------
+Experiment: H1-queue-down
+Result: PASS
+Details: Webhook accepted without a queue, then queued by the relay (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1 HANDLED_BEFORE_RELAY=0 HANDLED_AFTER_RELAY=1)
+----------------------------------------

@@ -1,12 +1,24 @@
 name: test-webhook-benchmark
 
+# While a service is stopped, Docker passes the search for its name on to the
+# computer's own DNS server. If that is slow, the app waits too long to notice
+# that the service is down. This address has no DNS server, so the search fails
+# at once. The services still find each other, because Docker does that itself.
+x-fast-name-lookup: &fast-name-lookup
+  dns: [ "127.0.0.1" ]
+
 services:
   php-fpm:
+    <<: *fast-name-lookup
     environment:
       REDIS_HOST: ${EXPERIMENT_REDIS_HOST:-redis}
       CACHE_STORE: ${EXPERIMENT_CACHE_STORE:-redis}
+      # How long Redis remembers a webhook's ID, and how many webhooks it keeps
+      WEBHOOK_SHIELD_IDEMPOTENCY_TTL: ${EXPERIMENT_IDEMPOTENCY_TTL:-86400}
+      WEBHOOK_SHIELD_MAX_STREAM_LENGTH: ${EXPERIMENT_MAX_STREAM_LENGTH:-100000}
 
   worker:
+    <<: *fast-name-lookup
     environment:
       CACHE_STORE: ${EXPERIMENT_CACHE_STORE:-redis}
       # Seconds before a job held by a crashed worker is given to another one
@@ -16,6 +28,12 @@ services:
       WEBHOOK_SHIELD_STRIPE_HANDLER: App\Webhooks\ExperimentWebhookHandler
     command: >
       php artisan queue:work ${BENCHMARK_QUEUE_CONNECTION:-redis} --queue=dual-write-proof,webhooks,default --sleep=0.1 --tries=1 --max-time=3600
+
+  scheduler:
+    <<: *fast-name-lookup
+
+  stream-consumer:
+    <<: *fast-name-lookup
 
   # Separate Redis server for the queue-loss experiment, so that crashing and
   # filling it can't touch the data in the main one

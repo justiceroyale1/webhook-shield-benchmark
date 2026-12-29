@@ -1,0 +1,24 @@
+Experiment: P1-check-then-save
+Result: PASS
+Details: Some events were stored more than once: 58 of 100 (STORED_BEFORE=0 EVENTS_STORED=100 ROUNDS_WITH_ERRORS=0 ANY_STORED_TWICE=yes)
+----------------------------------------
+Experiment: P2-unique-index
+Result: PASS
+Details: Every event was stored once (STORED_BEFORE=0 ONE_ACCEPTED=100 EVENTS_STORED=100 STORED_TWICE=0)
+----------------------------------------
+Experiment: W1-shield-redis
+Result: PASS
+Details: Every webhook was stored once and handled once (STORED_BEFORE=0 ONE_ACCEPTED=100 IN_REDIS=100 IN_REDIS_TWICE=0 IN_DATABASE=100 IN_DATABASE_TWICE=0 EVENTS_HANDLED/TIMES_HANDLED=100/100)
+----------------------------------------
+Experiment: L1-late-repeat-redis
+Result: PASS
+Details: Redis accepted the late repeat, but the database kept only the original and it was handled once (FIRST=202 AGAIN=202 STORED_BEFORE=0 HANDLED_BEFORE_REPEAT=1 REMEMBERED=no IN_REDIS=2 IN_DATABASE=1 JOBS_WAITING=0 HANDLED=1)
+----------------------------------------
+Experiment: W2-shield-database
+Result: PASS
+Details: Every webhook was stored once and handled once (STORED_BEFORE=0 ONE_ACCEPTED=100 IN_DATABASE=100 IN_DATABASE_TWICE=0 EVENTS_HANDLED/TIMES_HANDLED=100/100 REDIS=stopped)
+----------------------------------------
+Experiment: L2-late-repeat-database
+Result: PASS
+Details: The database still recognised the repeat after three days (FIRST=202 AGAIN=200 STORED_BEFORE=0 HANDLED_BEFORE_REPEAT=1 IN_DATABASE=1 HANDLED=1 REDIS=stopped)
+----------------------------------------

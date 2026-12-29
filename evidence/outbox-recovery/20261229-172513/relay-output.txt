@@ -1,0 +1,44 @@
+
+   RedisException 
+
+  php_network_getaddresses: getaddrinfo for redis failed: Name or service not known
+
+  at vendor/laravel/framework/src/Illuminate/Redis/Connectors/PhpRedisConnector.php:189
+    185▕         if (version_compare(phpversion('redis'), '5.3.0', '>=') && ! is_null($context = Arr::get($config, 'context'))) {
+    186▕             $parameters[] = $this->normalizeContext($context);
+    187▕         }
+    188▕ 
+  ➜ 189▕         $client->{$persistent ? 'pconnect' : 'connect'}(...$parameters);
+    190▕     }
+    191▕ 
+    192▕     /**
+    193▕      * Create a new redis cluster instance.
+
+      [2m+37 vendor frames [22m
+
+  38  artisan:16
+      Illuminate\Foundation\Application::handleCommand()
+
+
+   Illuminate\Database\QueryException 
+
+  SQLSTATE[42P01]: Undefined table: 7 ERROR:  relation "jobs" does not exist
+LINE 1: insert into "jobs" ("queue", "attempts", "reserved_at", "ava...
+                    ^ (Connection: pgsql, Host: postgres, Port: 5432, Database: app, SQL: insert into "jobs" ("queue", "attempts", "reserved_at", "available_at", "created_at", "payload") values (default, 0, ?, 1798561621, 1798561621, {"uuid":"012ca5ca-50d6-4ccf-a209-df34f1f02506","displayName":"WebhookShield\\Infrastructure\\Queue\\ProcessWebhookJob","job":"Illuminate\\Queue\\CallQueuedHandler@call","maxTries":5,"maxExceptions":null,"failOnTimeout":false,"countCrashesAsExceptions":false,"backoff":null,"timeout":null,"retryUntil":null,"deleteWhenMissingModels":false,"data":{"commandName":"WebhookShield\\Infrastructure\\Queue\\ProcessWebhookJob","command":"O:52:\"WebhookShield\\Infrastructure\\Queue\\ProcessWebhookJob\":3:{s:7:\"eventId\";s:36:\"01a2c2a0-5f16-77b2-8d96-92a09e71164e\";s:6:\"source\";s:6:\"stripe\";s:10:\"connection\";s:8:\"database\";}","batchId":null},"createdAt":1798561621,"delay":null}) returning "id")
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:864
+    860▕             $exceptionType = ($isUniqueConstraintError = $this->isUniqueConstraintError($e))
+    861▕                 ? UniqueConstraintViolationException::class
+    862▕                 : QueryException::class;
+    863▕ 
+  ➜ 864▕             $exception = new $exceptionType(
+    865▕                 $this->getNameWithReadWriteType(),
+    866▕                 $query,
+    867▕                 $this->prepareBindings($bindings),
+    868▕                 $e,
+
+      [2m+34 vendor frames [22m
+
+  35  artisan:16
+      Illuminate\Foundation\Application::handleCommand()
+

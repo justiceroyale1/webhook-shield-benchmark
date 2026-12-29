@@ -1,0 +1,40 @@
+Experiment: R3-job-lost
+Result: PASS
+Details: The relay left a queued webhook alone for five minutes, then queued it again, and it was handled (HTTP=202 STORED_BEFORE=0 HANDLED_BEFORE=0 JOBS=1 JOBS_AT_4M30S=1 JOBS_ONCE_LOST=0 JOBS_AT_4M45S=0 JOBS_AT_5M01S=1 HANDLED=1 STATUS=delivered REDIS=running)
+----------------------------------------
+Experiment: R4-two-copies
+Result: PASS
+Details: Both copies were taken while the handler was running, but the webhook was handled once (HTTP=202 HANDLED_BEFORE=0 COPIES=2 WAITING_ONCE_TAKEN=0 STATUS:HANDLED_THEN=processing:0 HANDLED=1 ATTEMPTS=1 STATUS=delivered REDIS=running)
+----------------------------------------
+Experiment: H1-queue-down
+Result: PASS
+Details: The webhook was stored, and the relay left it unmarked because it couldn't queue it (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1 QUEUE_DOWN=yes RELAY=failed STILL_STORED=1 MARKED_AS_QUEUED=no HANDLED_BEFORE=0 HANDLED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: H2-queue-back
+Result: PASS
+Details: The relay queued the webhook once it was more than 15 seconds old, and it was handled (JOBS_BEFORE=0 RELAY=ok,ok JOBS_AT_5S=0 JOBS_AT_20S=1 MARKED_AS_QUEUED=yes HANDLED=1 STATUS=delivered REDIS=running)
+----------------------------------------
+Experiment: H3-job-lost
+Result: PASS
+Details: The relay left a queued webhook alone for five minutes, then queued it again, and it was handled (HTTP=202 STORED_BEFORE=0 HANDLED_BEFORE=0 JOBS=1 JOBS_AT_4M30S=1 JOBS_ONCE_LOST=0 JOBS_AT_4M45S=0 JOBS_AT_5M01S=1 HANDLED=1 STATUS=delivered REDIS=running)
+----------------------------------------
+Experiment: H4-two-copies
+Result: PASS
+Details: Both copies were taken while the handler was running, but the webhook was handled once (HTTP=202 HANDLED_BEFORE=0 COPIES=2 WAITING_ONCE_TAKEN=0 STATUS:HANDLED_THEN=processing:0 HANDLED=1 ATTEMPTS=1 STATUS=delivered REDIS=running)
+----------------------------------------
+Experiment: D1-queue-down
+Result: PASS
+Details: The webhook was stored, and the relay left it unmarked because it couldn't queue it (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1 QUEUE_DOWN=yes RELAY=failed STILL_STORED=1 MARKED_AS_QUEUED=no HANDLED_BEFORE=0 HANDLED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: D2-queue-back
+Result: PASS
+Details: The relay queued the webhook once it was more than 15 seconds old, and it was handled (JOBS_BEFORE=0 RELAY=ok,ok JOBS_AT_5S=0 JOBS_AT_20S=1 MARKED_AS_QUEUED=yes HANDLED=1 STATUS=delivered REDIS=stopped)
+----------------------------------------
+Experiment: D3-job-lost
+Result: PASS
+Details: The relay left a queued webhook alone for five minutes, then queued it again, and it was handled (HTTP=202 STORED_BEFORE=0 HANDLED_BEFORE=0 JOBS=1 JOBS_AT_4M30S=1 JOBS_ONCE_LOST=0 JOBS_AT_4M45S=0 JOBS_AT_5M01S=1 HANDLED=1 STATUS=delivered REDIS=stopped)
+----------------------------------------
+Experiment: D4-two-copies
+Result: PASS
+Details: Both copies were taken while the handler was running, but the webhook was handled once (HTTP=202 HANDLED_BEFORE=0 COPIES=2 WAITING_ONCE_TAKEN=0 STATUS:HANDLED_THEN=processing:0 HANDLED=1 ATTEMPTS=1 STATUS=delivered REDIS=stopped)
+----------------------------------------

@@ -1,0 +1,28 @@
+Experiment: Q1-default-pickup
+Result: PASS
+Details: The app copied the webhook to the database after replying, and it was handled within 5 seconds (HTTP=202 STORED_BEFORE=0 HANDLED_BEFORE=0 IN_REDIS=1 IN_DATABASE=1 HANDLED_WITHIN_5S=1 SCHEDULER=stopped CONSUMER=stopped)
+----------------------------------------
+Experiment: Q2-default-burst
+Result: PASS
+Details: Every webhook was handled within 10 seconds, although some arrived while the app was already copying (HTTP=202x20 HANDLED_BEFORE=0/0 EVENTS_HANDLED/TIMES_HANDLED=20/20 SCHEDULER=stopped CONSUMER=stopped)
+----------------------------------------
+Experiment: A1-database-down
+Result: PASS
+Details: The webhook was accepted without the database, then handled 99 seconds after it was back (HTTP=202 POSTGRES=stopped STORED_BEFORE=0 ROWS_BEFORE=0 HANDLED_BEFORE=0 IN_REDIS=1 IN_DATABASE_AFTER=1 HANDLED_AFTER=1)
+----------------------------------------
+Experiment: D1-daemon-started
+Result: PASS
+Details: The scheduler started a consumer, which copied the webhook (CONSUMER_BEFORE=no CONSUMER_AFTER=yes HTTP=202 HANDLED_BEFORE=0 HANDLED_WITHIN_10S=1)
+----------------------------------------
+Experiment: D2-daemon-crash
+Result: PASS
+Details: The scheduler replaced the crashed consumer, and the webhook was handled 58 seconds after the crash (CONSUMER_AFTER_CRASH=no HTTP=202 HANDLED_BEFORE=0 CONSUMER_AT_END=yes HANDLED_AFTER=1 WITHIN_70_SECONDS=yes)
+----------------------------------------
+Experiment: F1-full-stream
+Result: PASS
+Details: Redis removed the oldest webhooks, which were accepted but never handled (100 of 300 were left) (ACCEPTED=300 REDIS_KEYS_BEFORE=0 OLDEST_STORED_AT_FIRST=yes OLDEST_LEFT=no NEWEST_LEFT=yes LIMIT_KEPT=yes SOME_LOST=yes ONLY_WHAT_WAS_LEFT_HANDLED=yes)
+----------------------------------------
+Experiment: M1-stream-memory
+Result: PASS
+Details: Redis used 363 MB for 100000 webhooks, and the stream stopped growing (100000 after 1,000 more) (CHARACTERS=3000 STORED=100000 EMPTY_UNDER_10_MB=yes FULL_300_TO_450_MB=yes STOPPED_GROWING=yes)
+----------------------------------------

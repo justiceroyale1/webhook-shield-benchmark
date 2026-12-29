@@ -1,0 +1,32 @@
+Experiment: S1-worker-stopped-1-after-reply
+Result: PASS
+Details: Accepted and stored in Redis, with no work done (IN_REDIS_BEFORE=0 IN_DATABASE_BEFORE=0 HANDLED_BEFORE=0 HTTP=202 IN_REDIS=1 IN_DATABASE=0 JOBS_WAITING=0 HANDLED=0)
+----------------------------------------
+Experiment: S1-worker-stopped-2-after-consumer
+Result: PASS
+Details: Copied to the database and waiting for a worker (IN_REDIS=1 STATUS=pending JOBS_WAITING=1 HANDLED=0)
+----------------------------------------
+Experiment: S1-worker-stopped-3-after-worker
+Result: PASS
+Details: Processed once the worker was running (IN_REDIS=1 STATUS=delivered JOBS_WAITING=0 HANDLED=1)
+----------------------------------------
+Experiment: S2-slow-work-inline
+Result: PASS
+Details: The provider waited for the work to finish (HTTP=200 REPLIED_BEFORE_WORK_FINISHED=no HANDLED_BEFORE=0 HANDLED_AT_REPLY=1 HANDLED_LATER=0)
+----------------------------------------
+Experiment: S3-slow-work-background
+Result: PASS
+Details: The provider did not wait, and the work finished later (HTTP=202 REPLIED_BEFORE_WORK_FINISHED=yes HANDLED_BEFORE=0 HANDLED_AT_REPLY=0 HANDLED_LATER=1)
+----------------------------------------
+Experiment: S4-database-worker-stopped-1-after-reply
+Result: PASS
+Details: Accepted, stored and queued in the database, with no work done (IN_DATABASE_BEFORE=0 HANDLED_BEFORE=0 HTTP=202 STATUS=pending JOBS_WAITING=1 HANDLED=0 REDIS=stopped)
+----------------------------------------
+Experiment: S4-database-worker-stopped-2-after-worker
+Result: PASS
+Details: Processed once the worker was running (STATUS=delivered JOBS_WAITING=0 HANDLED=1 REDIS=stopped)
+----------------------------------------
+Experiment: S5-database-slow-work
+Result: PASS
+Details: The provider did not wait, and the work finished later (HTTP=202 REPLIED_BEFORE_WORK_FINISHED=yes HANDLED_BEFORE=0 HANDLED_AT_REPLY=0 HANDLED_LATER=1 REDIS=stopped)
+----------------------------------------

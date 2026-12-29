@@ -63,7 +63,7 @@ The database storage scenarios (`W2`, `W3`, `F2` and `C2`) are for apps that don
 
 `W3` causes the same problem as `P2`: the webhook is saved, but its job is not. The script does this by renaming the `jobs` table while the first request is handled.
 
-Webhook Shield covers this with a **transactional outbox**: a record, saved with the data, of what still has to be sent. Here, the stored webhook is that record, because its `dispatched_at` column stays empty until a worker starts on it. The `webhook-shield:relay` command finds webhooks with an empty `dispatched_at` and queues them. Laravel's scheduler normally runs it every minute. In `W3`, the script runs it once by hand.
+Webhook Shield covers this with a **transactional outbox**: a record, saved with the data, of what still has to be sent. Here, the stored webhook is that record, because its `dispatched_at` column stays empty until a worker starts on it or the relay queues it. The `webhook-shield:relay` command finds webhooks with an empty `dispatched_at`, queues them and fills in the column. Laravel's scheduler normally runs it every minute. In `W3`, the script runs it once by hand.
 
 Redis storage has no matching scenario, because the webhook waits in the Redis Stream until its job is queued.
 
@@ -98,9 +98,9 @@ In `P2`, the second reply is the dangerous one. It tells the provider that all i
 
 ---
 
-## Results (25 December 2026)
+## Results (29 December 2026)
 
-**9 of 9 scenarios passed** in 2 minutes 55 seconds, including restarting the services.
+**9 of 9 scenarios passed** in about 3 minutes 20 seconds, including restarting the services.
 
 | ID | First Reply | Second Reply | After the Failure | Fix | Times Handled at the End | Result |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -119,9 +119,11 @@ In `P2`, the second reply is the dangerous one. It tells the provider that all i
 * **A provider's retry helps only if nothing was stored:** It repaired both storage outages (`W1` and `W2`). Once a webhook was stored, every retry was ignored as a repeat (`P2`, `W3`, `F1` and `F2`).
 * **A saved webhook needs something that looks for it:** The plain endpoint saved the webhook but never processed it (`P2`). Webhook Shield was in the same position in `W3`, and its relay queued the webhook.
 * **A worker crash repairs itself:** The job stayed in the queue, and a new worker processed it with both storage options (`C1` and `C2`).
-* **A failed handler does not:** Webhook Shield 0.1.0 kept the webhook but didn't try it again. A manual replay processed it with both storage options (`F1` and `F2`).
+* **A failed handler does not:** Webhook Shield v0.3.0 kept the webhook but didn't try it again. A manual replay processed it with both storage options (`F1` and `F2`).
 
-These figures come from [`evidence/provider-retry/20261225-100820/`](../../../evidence/provider-retry/20261225-100820/).
+These figures come from [`evidence/provider-retry/20261229-173436/`](../../../evidence/provider-retry/20261229-173436/). They are for Webhook Shield v0.3.0.
+
+An earlier run with Webhook Shield v0.1.0, on 25 December 2026, had the same outcomes. Its evidence is in [`evidence/provider-retry/20261225-100820/`](../../../evidence/provider-retry/20261225-100820/).
 
 ---
 
@@ -129,9 +131,9 @@ These figures come from [`evidence/provider-retry/20261225-100820/`](../../../ev
 
 * The script sends the retry itself, a few seconds after the first request. Real providers choose their own timing, and some don't retry at all.
 * The script waits five seconds after the retry before deciding that no job ran.
-* **Failed handlers are not retried automatically.** Webhook Shield 0.1.0 works out when the next attempt is due, but nothing starts it. `F1` and `F2` pass because they reproduce this. Until it is fixed, a failed webhook has to be replayed by hand.
+* **Failed handlers are not retried automatically.** Webhook Shield v0.3.0 works out when the next attempt is due, but nothing starts it. `F1` and `F2` pass because they reproduce this. Until it is fixed, a failed webhook has to be replayed by hand.
 * `W3` tests the outbox in Webhook Shield, not in the plain endpoint. A plain Laravel app can do the same, but it has to record which webhooks were queued and look for the ones that weren't.
-* `W3` runs the relay once. It does not test what happens when the relay runs again while a job is still waiting.
+* `W3` runs the relay once. What happens when the relay runs again while a job is still waiting is covered in [Outbox Recovery](../part-2/outbox-recovery.md).
 * In `C1` and `C2`, the handler starts twice, and the crash comes before it saves anything. A handler that crashes after saving part of its work must be safe to run again.
 * The handler failures are not tested in plain Laravel, where a queue worker can retry a failed job itself.
 

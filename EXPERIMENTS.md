@@ -11,7 +11,7 @@ This page lists the experiments and explains how to run them. Each completed exp
 | Part | Article | Experiments | Completed |
 | :--- | :--- | :--- | :--- |
 | **1** | Beyond `Job::dispatch()`: Why Laravel Webhooks Need Durable Ingestion | Storing a webhook safely before replying | `5` |
-| **2** | Building a Resilient Webhook Pipeline in Laravel with Redis Streams and SQL Outbox | Storing webhooks in Redis or a database, and recovering from outages | `0` |
+| **2** | Building a Resilient Webhook Pipeline in Laravel with Redis Streams and a Database Outbox | Storing webhooks in Redis or a database, and recovering from outages | `4` |
 | **3** | Handling Webhook Failures: Retries, Crash Recovery, Idempotency and Replay | Recovering when processing fails | `0` |
 | **4** | How Much Can a Laravel Webhook Pipeline Handle? Benchmarking Redis Streams and SQL Outbox | Measuring ingestion, processing and recovery | `0` |
 
@@ -26,10 +26,21 @@ The experiments for each part are published with its article. An experiment is l
 | Experiment | Question | Command | Latest Result |
 | :--- | :--- | :--- | :--- |
 | [Dual-write failure](docs/article-proofs/part-1/dual-write-failure.md) | If an app saves a webhook and then dispatches a job, can one succeed without the other? | `make experiments EXPERIMENT=dual-write` | **4 of 4 passed**, 25 December 2026 |
-| [Durable acknowledgement](docs/article-proofs/part-1/durable-acknowledgement.md) | Does Webhook Shield accept a webhook only after storing it? | `make experiments EXPERIMENT=durable-ack` | **10 of 10 passed**, 25 December 2026 |
-| [Asynchronous processing](docs/article-proofs/part-1/asynchronous-processing.md) | Does Webhook Shield reply before the webhook is processed? | `make experiments EXPERIMENT=async-processing` | **8 of 8 passed**, 25 December 2026 |
-| [Provider retry](docs/article-proofs/part-1/provider-retry.md) | Is a webhook still processed after its job is lost, its handler fails or the worker crashes? | `make experiments EXPERIMENT=provider-retry` | **9 of 9 passed**, 25 December 2026 |
+| [Durable acknowledgement](docs/article-proofs/part-1/durable-acknowledgement.md) | Does Webhook Shield accept a webhook only after storing it? | `make experiments EXPERIMENT=durable-ack` | **10 of 10 passed**, 29 December 2026 |
+| [Asynchronous processing](docs/article-proofs/part-1/asynchronous-processing.md) | Does Webhook Shield reply before the webhook is processed? | `make experiments EXPERIMENT=async-processing` | **8 of 8 passed**, 29 December 2026 |
+| [Provider retry](docs/article-proofs/part-1/provider-retry.md) | Is a webhook still processed after its job is lost, its handler fails or the worker crashes? | `make experiments EXPERIMENT=provider-retry` | **9 of 9 passed**, 29 December 2026 |
 | [Queue loss](docs/article-proofs/part-1/queue-loss.md) | Do waiting jobs and stored webhooks survive a crash, a full cache or a cleared cache? | `make experiments EXPERIMENT=queue-loss` | **11 of 11 passed**, 25 December 2026 |
+
+### Part 2: Redis Streams and a Database Outbox
+
+| Experiment | Question | Command | Latest Result |
+| :--- | :--- | :--- | :--- |
+| [Signature checks](docs/article-proofs/part-2/signature-checks.md) | Does Webhook Shield refuse fake, changed and old messages without storing them? | `make experiments EXPERIMENT=signature-checks` | **34 of 34 passed**, 29 December 2026 |
+| [Concurrent duplicates](docs/article-proofs/part-2/concurrent-duplicates.md) | Is a webhook stored and handled once when many copies arrive together, or one arrives late? | `make experiments EXPERIMENT=concurrent-duplicates` | **6 of 6 passed**, 29 December 2026 |
+| [Redis ingestion](docs/article-proofs/part-2/redis-ingestion.md) | Do webhooks get from Redis to the database after an outage or a crash, and what happens when the stream is full? | `make experiments EXPERIMENT=redis-ingestion` | **7 of 7 passed**, 29 December 2026 |
+| [Outbox recovery](docs/article-proofs/part-2/outbox-recovery.md) | Does a stored webhook reach the queue after the queue fails or loses its job, and is it handled once? | `make experiments EXPERIMENT=outbox-recovery` | **10 of 10 passed**, 29 December 2026 |
+
+The load test for Part 2 is in [BENCHMARK.md](BENCHMARK.md#storage-comparison-with-v030-part-2).
 
 ---
 
@@ -48,7 +59,7 @@ All experiments share this environment. A page says so if its experiment changes
 * **Hardware Tier:** `2vcpu-4gb` by default (`CPUSET=0,1` pinned to application services)
 * **Runtime:** PHP 8.5 (PHP-FPM + OPcache enabled), Laravel 13.43.0
 * **Datastores:** PostgreSQL 18, Redis 8
-* **Webhook Shield:** v0.1.0
+* **Webhook Shield:** v0.3.0. The latest run of Queue loss, on 25 December 2026, used v0.1.0. Dual-write failure tests plain Laravel only.
 * **Compose Files:** `compose.dev.yaml`, `compose.benchmark.yaml` and `compose.experiments.yaml`
 
 > **Note:** Redis runs without the append-only file in this environment. A page must say so if its experiment depends on Redis keeping data after a restart.

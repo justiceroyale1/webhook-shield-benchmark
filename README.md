@@ -23,7 +23,7 @@ cd webhook-shield-benchmark
 
 ### 2. Initialize the Environment
 
-Run `make setup` to install Composer dependencies (`Laravel:^13.17` and `justiceroyale1/laravel-webhook-shield:^0.1.0` from Packagist, which needs PHP 8.4 or later; the containers run PHP 8.5), copy `.env.example` to `.env`, generate an application key, and run database migrations:
+Run `make setup` to install Composer dependencies (`Laravel:^13.17` and `justiceroyale1/laravel-webhook-shield:^0.3` from Packagist, which needs PHP 8.4 or later; the containers run PHP 8.5), copy `.env.example` to `.env`, generate an application key, and run database migrations:
 
 ```bash
 make setup
@@ -140,6 +140,15 @@ They support a four-part article series on reliable webhooks in Laravel. These a
 | [`async-processing`](docs/article-proofs/part-1/asynchronous-processing.md) | Whether the reply is sent before the work is done | Both |
 | [`provider-retry`](docs/article-proofs/part-1/provider-retry.md) | Whether a webhook is still processed after its job is lost, its handler fails or the worker crashes | Both |
 | [`queue-loss`](docs/article-proofs/part-1/queue-loss.md) | Whether waiting jobs and stored webhooks survive a crash, a restart, a full cache or a cleared cache | Both |
+
+These are the experiments for Part 2:
+
+| Experiment | What It Tests | Code Tested |
+| :--- | :--- | :--- |
+| [`signature-checks`](docs/article-proofs/part-2/signature-checks.md) | Whether fake, changed and old messages are refused | Webhook Shield |
+| [`concurrent-duplicates`](docs/article-proofs/part-2/concurrent-duplicates.md) | Whether copies that arrive together, or late, are stored and handled once | Both |
+| [`redis-ingestion`](docs/article-proofs/part-2/redis-ingestion.md) | Whether webhooks get from Redis to the database after an outage or a crash, and what a full stream loses | Webhook Shield |
+| [`outbox-recovery`](docs/article-proofs/part-2/outbox-recovery.md) | Whether a stored webhook reaches the queue after the queue fails or loses its job | Webhook Shield |
 
 ### Setup
 

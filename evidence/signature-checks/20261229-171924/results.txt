@@ -1,0 +1,136 @@
+Experiment: R-stripe-genuine
+Result: PASS
+Details: Genuine message accepted and stored (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1 REDIS=running)
+----------------------------------------
+Experiment: R-stripe-wrong-secret
+Result: PASS
+Details: Message signed with the wrong secret refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=running)
+----------------------------------------
+Experiment: R-stripe-no-signature
+Result: PASS
+Details: Message with no signature refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=running)
+----------------------------------------
+Experiment: R-stripe-changed
+Result: PASS
+Details: Message changed after it was signed refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=running)
+----------------------------------------
+Experiment: R-stripe-re-encoded
+Result: PASS
+Details: Message with the same data but different spacing refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=running)
+----------------------------------------
+Experiment: R-github-genuine
+Result: PASS
+Details: Genuine message accepted and stored (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1 REDIS=running)
+----------------------------------------
+Experiment: R-github-wrong-secret
+Result: PASS
+Details: Message signed with the wrong secret refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=running)
+----------------------------------------
+Experiment: R-github-no-signature
+Result: PASS
+Details: Message with no signature refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=running)
+----------------------------------------
+Experiment: R-github-changed
+Result: PASS
+Details: Message changed after it was signed refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=running)
+----------------------------------------
+Experiment: R-github-re-encoded
+Result: PASS
+Details: Message with the same data but different spacing refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=running)
+----------------------------------------
+Experiment: R-shopify-genuine
+Result: PASS
+Details: Genuine message accepted and stored (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1 REDIS=running)
+----------------------------------------
+Experiment: R-shopify-wrong-secret
+Result: PASS
+Details: Message signed with the wrong secret refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=running)
+----------------------------------------
+Experiment: R-shopify-no-signature
+Result: PASS
+Details: Message with no signature refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=running)
+----------------------------------------
+Experiment: R-shopify-changed
+Result: PASS
+Details: Message changed after it was signed refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=running)
+----------------------------------------
+Experiment: R-shopify-re-encoded
+Result: PASS
+Details: Message with the same data but different spacing refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=running)
+----------------------------------------
+Experiment: R-stripe-4-minutes-old
+Result: PASS
+Details: Message signed 4 minutes ago accepted (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1 REDIS=running)
+----------------------------------------
+Experiment: R-stripe-10-minutes-old
+Result: PASS
+Details: Message signed 10 minutes ago refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=running)
+----------------------------------------
+Experiment: D-stripe-genuine
+Result: PASS
+Details: Genuine message accepted and stored (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1 REDIS=stopped)
+----------------------------------------
+Experiment: D-stripe-wrong-secret
+Result: PASS
+Details: Message signed with the wrong secret refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: D-stripe-no-signature
+Result: PASS
+Details: Message with no signature refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: D-stripe-changed
+Result: PASS
+Details: Message changed after it was signed refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: D-stripe-re-encoded
+Result: PASS
+Details: Message with the same data but different spacing refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: D-github-genuine
+Result: PASS
+Details: Genuine message accepted and stored (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1 REDIS=stopped)
+----------------------------------------
+Experiment: D-github-wrong-secret
+Result: PASS
+Details: Message signed with the wrong secret refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: D-github-no-signature
+Result: PASS
+Details: Message with no signature refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: D-github-changed
+Result: PASS
+Details: Message changed after it was signed refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: D-github-re-encoded
+Result: PASS
+Details: Message with the same data but different spacing refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: D-shopify-genuine
+Result: PASS
+Details: Genuine message accepted and stored (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1 REDIS=stopped)
+----------------------------------------
+Experiment: D-shopify-wrong-secret
+Result: PASS
+Details: Message signed with the wrong secret refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: D-shopify-no-signature
+Result: PASS
+Details: Message with no signature refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: D-shopify-changed
+Result: PASS
+Details: Message changed after it was signed refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: D-shopify-re-encoded
+Result: PASS
+Details: Message with the same data but different spacing refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=stopped)
+----------------------------------------
+Experiment: D-stripe-4-minutes-old
+Result: PASS
+Details: Message signed 4 minutes ago accepted (HTTP=202 STORED_BEFORE=0 STORED_AFTER=1 REDIS=stopped)
+----------------------------------------
+Experiment: D-stripe-10-minutes-old
+Result: PASS
+Details: Message signed 10 minutes ago refused (HTTP=401 STORED_BEFORE=0 STORED_AFTER=0 REDIS=stopped)
+----------------------------------------
